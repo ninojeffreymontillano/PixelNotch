@@ -29,7 +29,7 @@
       <Extensions>
         <desktop:Extension Category="windows.startupTask" Executable="pixelnotch.exe" EntryPoint="Windows.FullTrustApplication"
                            uap10:Parameters="--startup">
-          <desktop:StartupTask TaskId="PixelPerch" Enabled="true" DisplayName="PixelNotch" />
+          <desktop:StartupTask TaskId="PixelNotch" Enabled="true" DisplayName="PixelNotch" />
         </desktop:Extension>
       </Extensions>
     </Application>

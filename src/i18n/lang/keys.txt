@@ -7,6 +7,8 @@
 2 years
 3 months
 7 days
+A movable calendar window on the desktop
+A movable date window on the desktop
 A note before events
 A thin strip at the end of the dock
 AI
@@ -140,12 +142,15 @@ Data & about
 Data folder
 Data usage
 Date and time
+Date format
 Date on the island's clock
 Day and month
 Default apps
 Delete it?
 Delete settings and history too
 Desktop PCs only
+Desktop calendar
+Desktop date
 Device Manager
 Disconnect
 Disconnected
@@ -194,11 +199,13 @@ Fonts
 For the weather in the Widgets tab
 Force end
 Forest
+Format used by the desktop date widget
 Found 1 event in {} ✓
 Found {} events in {} ✓
 Frequent
 From the section you switch "Daily" on for in the Wallpapers tab
 From the top
+Full date
 Full over maximised windows
 Full width
 GPU
@@ -239,6 +246,7 @@ How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
 IME mode
+ISO date
 Icon size
 Icon zoom
 Icons by the clock
@@ -330,6 +338,7 @@ Mobile hotspot isn't available on this connection
 Mono
 Mono audio
 Month
+Month, day and year
 More Bluetooth settings
 More Wi-Fi settings
 More accessibility settings
@@ -556,6 +565,7 @@ Settings and clipboard history live here
 Settings error
 Settings, notes, tasks and reminders in one file
 Shape
+Short numeric date
 Show Windows taskbar
 Show Windows' taskbar
 Show desktop
@@ -732,6 +742,7 @@ Wallpapers
 Weather
 Website
 Weekday
+Weekday only
 What drops down from the island
 What the closed island shows
 What you copy, kept for later
@@ -838,6 +849,3 @@ under 1 min
 {}d
 {}h
 {}m
-Desktop calendar
-A movable calendar window on the desktop
-Desktop date`r`nA movable date window on the desktop`r`nDate format`r`nFormat used by the desktop date widget`r`nFull date`r`nMonth, day and year`r`nShort numeric date`r`nISO date`r`nWeekday only

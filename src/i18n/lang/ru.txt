@@ -847,4 +847,12 @@ Stay visible on notifications	Оставлять видимой при увед�
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	При включённом автоскрытии: держать панель открытой, пока у приложения есть непрочитанное уведомление или оно мигает
 Desktop calendar	Desktop calendar
 A movable calendar window on the desktop	A movable calendar window on the desktop
-Desktop date`tDesktop date`r`nA movable date window on the desktop`tA movable date window on the desktop`r`nDate format`tDate format`r`nFormat used by the desktop date widget`tFormat used by the desktop date widget`r`nFull date`tFull date`r`nMonth, day and year`tMonth, day and year`r`nShort numeric date`tShort numeric date`r`nISO date`tISO date`r`nWeekday only`tWeekday only
+Desktop date	Desktop date
+A movable date window on the desktop	A movable date window on the desktop
+Date format	Date format
+Format used by the desktop date widget	Format used by the desktop date widget
+Full date	Full date
+Month, day and year	Month, day and year
+Short numeric date	Short numeric date
+ISO date	ISO date
+Weekday only	Weekday only

@@ -5,12 +5,12 @@ use std::sync::Mutex;
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
-    InvalidateRect, PAINTSTRUCT, DT_SINGLELINE, DT_VCENTER,
+    InvalidateRect, PAINTSTRUCT, DRAW_TEXT_FORMAT, DT_SINGLELINE, DT_VCENTER,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, GetCursorPos, GetWindowLongPtrW,
-    HTCAPTION, HTCLIENT, IDC_ARROW, LoadCursorW, RegisterClassExW, ScreenToClient,
+    HTCAPTION, HTCLIENT, IDC_ARROW, LoadCursorW, RegisterClassExW, GetWindowRect,
     SetWindowLongPtrW, ShowWindow, GWLP_USERDATA, SW_SHOW, WM_CREATE, WM_DESTROY,
     WM_ERASEBKGND, WM_EXITSIZEMOVE, WM_LBUTTONDOWN, WM_NCHITTEST, WM_PAINT,
     WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP, WS_VISIBLE,
@@ -78,7 +78,7 @@ fn text(hdc: windows::Win32::Graphics::Gdi::HDC, r: RECT, value: &str, color: CO
         let old = windows::Win32::Graphics::Gdi::SelectObject(hdc, font.into());
         let mut r = r;
         let mut chars = value.encode_utf16().collect::<Vec<u16>>();
-        let _ = DrawTextW(hdc, &mut chars, &mut r, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+        let _ = DrawTextW(hdc, &mut chars, &mut r, DT_SINGLELINE | DRAW_TEXT_FORMAT(1) | DT_VCENTER);
         let _ = windows::Win32::Graphics::Gdi::SelectObject(hdc, old);
         let _ = DeleteObject(font.into());
     }
@@ -164,20 +164,23 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let mut point = POINT::default();
             let _ = GetCursorPos(&mut point);
             let mut client = point;
-            let _ = ScreenToClient(hwnd, &mut client);
+            let mut window = RECT::default();
+            let _ = GetWindowRect(hwnd, &mut window);
+            client.x -= window.left;
+            client.y -= window.top;
             if client.y < TITLE_H {
                 if client.x >= 8 && client.x < 44 {
-                    return LRESULT(HTCLIENT.0 as isize);
+                    return LRESULT(HTCLIENT as isize);
                 }
                 if client.x >= (W - 80) && client.x < (W - 44) {
-                    return LRESULT(HTCLIENT.0 as isize);
+                    return LRESULT(HTCLIENT as isize);
                 }
                 if client.x >= (W - 44) && client.x < W {
-                    return LRESULT(HTCLIENT.0 as isize);
+                    return LRESULT(HTCLIENT as isize);
                 }
-                return LRESULT(HTCAPTION.0 as isize);
+                return LRESULT(HTCAPTION as isize);
             }
-            LRESULT(HTCLIENT.0 as isize)
+            LRESULT(HTCLIENT as isize)
         }
         WM_LBUTTONDOWN => {
             let mut point = POINT { x: (lp.0 & 0xffff) as i16 as i32, y: ((lp.0 >> 16) & 0xffff) as i16 as i32 };

@@ -1099,6 +1099,7 @@ fn heading(p: &mut Painter, card: RectF, icon: RectF, label: &str, value: Option
     p.text(label, row, &t);
     if let Some(v) = value {
         let s = TextStyle { size: 12.0, color: p.theme.subtext, align: Align::Right, mono: true, ..TextStyle::default() };
+        p.text(v, row, &s);
     }
 }
 

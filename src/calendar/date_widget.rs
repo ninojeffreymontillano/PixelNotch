@@ -5,7 +5,7 @@ use std::sync::Mutex;
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
-    InvalidateRect, PAINTSTRUCT, DT_SINGLELINE, DT_VCENTER,
+    InvalidateRect, PAINTSTRUCT, DRAW_TEXT_FORMAT, DT_SINGLELINE, DT_VCENTER,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -61,7 +61,7 @@ fn draw_text(hdc: windows::Win32::Graphics::Gdi::HDC, r: RECT, value: &str, size
         let old = windows::Win32::Graphics::Gdi::SelectObject(hdc, font.into());
         let mut r = r;
         let mut chars = value.encode_utf16().collect::<Vec<u16>>();
-        let _ = DrawTextW(hdc, &mut chars, &mut r, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+        let _ = DrawTextW(hdc, &mut chars, &mut r, DT_SINGLELINE | DRAW_TEXT_FORMAT(1) | DT_VCENTER);
         let _ = windows::Win32::Graphics::Gdi::SelectObject(hdc, old);
         let _ = DeleteObject(font.into());
     }
@@ -107,7 +107,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let _ = SetTimer(Some(hwnd), 1, 60_000, None);
             LRESULT(0)
         }
-        WM_NCHITTEST => LRESULT(HTCAPTION.0 as isize),
+        WM_NCHITTEST => LRESULT(HTCAPTION as isize),
         WM_TIMER => {
             let _ = InvalidateRect(Some(hwnd), None, true);
             LRESULT(0)
@@ -161,7 +161,7 @@ pub fn sync(enabled: bool, format: DateFormat, x: i32, y: i32) {
     if enabled {
         if let Some(widget) = guard.as_mut() {
             if widget.format != format {
-                let ptr = GetWindowLongPtrW(HWND(widget.hwnd as *mut _), GWLP_USERDATA) as *mut DateFormat;
+                let ptr = unsafe { GetWindowLongPtrW(HWND(widget.hwnd as *mut _), GWLP_USERDATA) } as *mut DateFormat;
                 if !ptr.is_null() {
                     unsafe { *ptr = format; }
                 }
