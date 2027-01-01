@@ -341,6 +341,32 @@ fn paint(hwnd: HWND) {
             }
         }
 
+        if !state.fixed {
+            let grip = [
+                RECT {
+                    left: client.right - 15,
+                    top: client.bottom - 13,
+                    right: client.right - 4,
+                    bottom: client.bottom - 11,
+                },
+                RECT {
+                    left: client.right - 11,
+                    top: client.bottom - 9,
+                    right: client.right - 4,
+                    bottom: client.bottom - 7,
+                },
+                RECT {
+                    left: client.right - 7,
+                    top: client.bottom - 5,
+                    right: client.right - 4,
+                    bottom: client.bottom - 3,
+                },
+            ];
+            for mark in grip {
+                fill(hdc, mark, color);
+            }
+        }
+
         let _ = EndPaint(hwnd, &ps);
     }
 }
@@ -588,6 +614,17 @@ mod tests {
             ),
             (MIN_W, MIN_H)
         );
+    }
+
+    #[test]
+    fn visible_bottom_right_grip_is_inside_both_resize_edges() {
+        let original = rect();
+        let point = POINT {
+            x: original.right - 6,
+            y: original.bottom - 4,
+        };
+        let edges = resize_edges(point, original);
+        assert!(edges.right && edges.bottom);
     }
 
     #[test]

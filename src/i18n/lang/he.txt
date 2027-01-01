@@ -859,7 +859,7 @@ Pastel mint	Pastel mint
 Pastel peach	Pastel peach
 Pastel rose	Pastel rose
 Pastel sky	Pastel sky
-Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Drag the text to move; drag the bottom-right grip to resize	Drag the text to move; drag the bottom-right grip to resize
 Desktop date format	Desktop date format
 Choose the format of the date line	Choose the format of the date line
 Fix date widget position	Fix date widget position

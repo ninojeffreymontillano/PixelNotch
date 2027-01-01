@@ -165,7 +165,7 @@ Do you like PixelNotch?
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
-Drag to reposition; drag an edge to resize
+Drag the text to move; drag the bottom-right grip to resize
 Drive {}
 Drives
 Drizzle

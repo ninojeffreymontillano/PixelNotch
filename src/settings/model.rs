@@ -1171,7 +1171,7 @@ pub fn pages() -> Vec<Page> {
                 ),
                 row(
                     k!("Desktop date"),
-                    k!("Drag to reposition; drag an edge to resize"),
+                    k!("Drag the text to move; drag the bottom-right grip to resize"),
                     toggle("calendar", "desktop_date_widget", |c| {
                         c.calendar.desktop_date_widget
                     }),
