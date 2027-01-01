@@ -8,6 +8,7 @@
 use std::io;
 use std::path::Path;
 use std::sync::mpsc::Receiver;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
@@ -179,6 +180,9 @@ const FADE_IN_DELAY_MS: i64 = 90;
 /// a frame more. Windows reports the end of a spring long after it seems to
 /// stand still, so waiting for that leaves the island empty for a while.
 const REVEAL_MS: u32 = FADE_OUT_MS as u32 + 16;
+
+/// A successful notification setup needs one restart only.
+static IDENTITY_RESTART_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 pub struct App {
     pub cfg: ConfigHolder,
@@ -3111,7 +3115,11 @@ impl App {
     fn on_identity(&mut self, how: &Outcome) {
         match how {
             // It counts from the next start on.
-            Outcome::Done => self.run_tray(TrayCommand::Restart),
+            Outcome::Done => {
+                if !IDENTITY_RESTART_REQUESTED.swap(true, Ordering::SeqCst) {
+                    self.run_tray(TrayCommand::Restart);
+                }
+            }
             Outcome::Declined => self.note(
                 GLYPH_BELL_OFF,
                 tr("Not set up"),
