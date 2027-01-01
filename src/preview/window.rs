@@ -10,12 +10,13 @@ use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture};
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_ID, GWLP_USERDATA,
-    GetClientRect, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, IDC_ARROW, LoadCursorW,
+    GetClientRect, GetCursorPos, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, IDC_ARROW, LoadCursorW,
     MA_ACTIVATE, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SWP_NOACTIVATE, SWP_SHOWWINDOW,
-    SetWindowLongPtrW, SetWindowPos, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
-    WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEWHEEL, WM_NCHITTEST, WNDCLASSEXW, WS_EX_NOACTIVATE,
+    SetWindowLongPtrW, SetWindowPos, WM_CAPTURECHANGED, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
+    WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WNDCLASSEXW, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{BOOL, PCWSTR, Result, w};
@@ -156,6 +157,7 @@ thread_local! {
     /// A double click was just told: the button going up after it is not a
     /// click of its own.
     static TWICE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DRAG: std::cell::Cell<Option<(HWND, POINT, RECT)>> = const { std::cell::Cell::new(None) };
 }
 
 /// Input goes to the island's window, which owns the preview's state.
@@ -170,6 +172,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
         };
         match msg {
+            WM_CAPTURECHANGED => {
+                DRAG.set(None);
+                LRESULT(0)
+            }
             WM_MOUSEACTIVATE => {
                 let dropped = GetWindowLongPtrW(hwnd, GWLP_ID) as u32 == WM_APP_DROPPED_PREVIEW;
                 LRESULT(if dropped { MA_ACTIVATE as isize } else { MA_NOACTIVATE as isize })
@@ -192,9 +198,60 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 // A new click. The last double click may have closed its
                 // window before the button was let go.
                 TWICE.set(false);
+                let mut r = RECT::default();
+                let _ = GetClientRect(hwnd, &mut r);
+                let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
+                let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32 / scale, ((lp.0 >> 16) & 0xFFFF) as i16 as f32 / scale);
+                let [full, open, close] = buttons(r.right as f32 / scale);
+                let header = y >= 0.0 && y < HEAD;
+                let button = full.contains(x, y) || open.contains(x, y) || close.contains(x, y) || back_button().contains(x, y);
+                if header && !button {
+                    let mut cursor = POINT::default();
+                    let mut window = RECT::default();
+                    if GetCursorPos(&mut cursor).is_ok() && GetWindowRect(hwnd, &mut window).is_ok() {
+                        DRAG.set(Some((hwnd, cursor, window)));
+                        SetCapture(hwnd);
+                    }
+                }
+                LRESULT(0)
+            }
+            WM_MOUSEMOVE => {
+                let drag = DRAG.take();
+                if let Some((drag_hwnd, cursor, window)) = drag {
+                    if drag_hwnd == hwnd && GetCapture() == hwnd {
+                        let mut now = POINT::default();
+                        if GetCursorPos(&mut now).is_ok() {
+                            let dx = now.x - cursor.x;
+                            let dy = now.y - cursor.y;
+                            let _ = SetWindowPos(
+                                hwnd,
+                                Some(HWND_TOPMOST),
+                                window.left + dx,
+                                window.top + dy,
+                                window.right - window.left,
+                                window.bottom - window.top,
+                                SWP_NOACTIVATE,
+                            );
+                            DRAG.set(Some((hwnd, now, RECT {
+                                left: window.left + dx,
+                                top: window.top + dy,
+                                right: window.right + dx,
+                                bottom: window.bottom + dy,
+                            })));
+                        } else {
+                            let _ = ReleaseCapture();
+                        }
+                    } else {
+                        let _ = ReleaseCapture();
+                    }
+                }
                 LRESULT(0)
             }
             WM_LBUTTONUP => {
+                if GetCapture() == hwnd {
+                    let _ = ReleaseCapture();
+                }
+                DRAG.set(None);
                 let mut r = Default::default();
                 let _ = GetClientRect(hwnd, &mut r);
                 let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
@@ -395,29 +452,82 @@ impl PreviewWindow {
         if self.fullscreen {
             let rect = self.restore_rect.ok_or_else(windows::core::Error::empty)?;
             self.fullscreen = false;
-            self.refresh(self.hwnd, dev, text, theme)?;
-            unsafe {
-                SetWindowPos(
-                    self.hwnd,
-                    Some(HWND_TOPMOST),
-                    rect.left,
-                    rect.top,
-                    rect.right - rect.left,
-                    rect.bottom - rect.top,
-                    SWP_NOACTIVATE | SWP_SHOWWINDOW,
-                )?;
-            }
+            self.resize_to_rect(rect, dev, text, theme)?;
             self.restore_rect = None;
         } else {
             let mut rect = RECT::default();
             unsafe { GetWindowRect(self.hwnd, &mut rect)? };
             self.restore_rect = Some(rect);
+            let mon: MonitorInfo = monitors::info_for(unsafe {
+                MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST)
+            }).ok_or_else(windows::core::Error::empty)?;
+            let full = RECT {
+                left: mon.rect.left,
+                top: mon.rect.top,
+                right: mon.rect.right,
+                bottom: mon.rect.bottom,
+            };
             self.fullscreen = true;
-            if let Err(e) = self.refresh(self.hwnd, dev, text, theme) {
-                self.fullscreen = false;
-                self.restore_rect = None;
-                return Err(e);
+            self.resize_to_rect(full, dev, text, theme)?;
+        }
+        Ok(())
+    }
+
+    fn resize_to_rect(&mut self, rect: RECT, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
+        let mon: MonitorInfo = monitors::info_for(unsafe {
+            MonitorFromWindow(self.hwnd, MONITOR_DEFAULTTONEAREST)
+        }).ok_or_else(windows::core::Error::empty)?;
+        let s = mon.scale;
+        self.scale = s;
+        self.size = (
+            (rect.right - rect.left) as f32 / s,
+            (rect.bottom - rect.top) as f32 / s,
+        );
+        self.picture = match &self.file.body {
+            Body::Picture(p) | Body::Icon(Some(p)) | Body::Handler(_, Some(p)) => {
+                Some(upload_pbgra(dev, p.size.0, p.size.1, &p.data)?)
             }
+            Body::Text(_) | Body::Icon(None) | Body::Handler(_, None) | Body::Folder(_) => None,
+        };
+        self.top = 0;
+        self.lines = Vec::new();
+        let (w, h) = (
+            ((self.size.0 * s).round()),
+            ((self.size.1 * s).round()),
+        );
+        self.visual.resize_content(dev, w, h)?;
+        let radius = if self.fullscreen { 0.0 } else { RADIUS * s };
+        self.visual.set_shape(
+            Vector2 { x: w, y: h },
+            Vector2 { x: 0.0, y: 0.0 },
+            radius,
+            None,
+            0.0,
+            false,
+        )?;
+        self.draw(dev, text, theme)?;
+        unsafe {
+            SetWindowPos(
+                self.hwnd,
+                Some(HWND_TOPMOST),
+                rect.left,
+                rect.top,
+                rect.right - rect.left,
+                rect.bottom - rect.top,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            )?;
+        }
+        self.shown = None;
+        if let Body::Handler(clsid, _) = &self.file.body {
+            let b = self.body_rect();
+            let at = |v: f32| (v * s).round() as i32;
+            let r = RECT {
+                left: rect.left + at(b.x),
+                top: rect.top + at(b.y),
+                right: rect.left + at(b.x + b.w),
+                bottom: rect.top + at(b.y + b.h),
+            };
+            self.shown = Some(Shown::open(*clsid, self.file.path.clone(), r));
         }
         Ok(())
     }

@@ -191,7 +191,7 @@ impl NotifPanel {
         if identity {
             crate::ui::app_icons::start(ctx_tx.clone());
         }
-        NotifPanel {
+        let mut panel = NotifPanel {
             store: NotifStore::default(),
             access: if identity { Access::Waiting } else { Access::NoIdentity },
             listener: identity.then(|| Listener::start(ctx_tx.clone())),
@@ -208,7 +208,11 @@ impl NotifPanel {
             dismissed: DismissTracker::default(),
             dnd: windows_settings::do_not_disturb(),
             dnd_pending: None,
+        };
+        if notifications_enabled && !identity && !crate::store::STORE {
+            panel.start_identity_setup(ctx_tx);
         }
+        panel
     }
 
     fn start_identity_setup(&mut self, tx: &crate::events::EventSender) {
@@ -548,6 +552,11 @@ impl Panel for NotifPanel {
             AppEvent::Identity(how) if *how != Outcome::Done => {
                 self.access = Access::NoIdentity;
                 self.identity_setup_running = false;
+                true
+            }
+            AppEvent::Identity(Outcome::Done) => {
+                self.identity_setup_running = false;
+                self.access = if has_package_identity() { Access::Waiting } else { Access::NoIdentity };
                 true
             }
             AppEvent::ConfigChanged => {
