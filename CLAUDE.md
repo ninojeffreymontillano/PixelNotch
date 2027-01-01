@@ -1,7 +1,7 @@
-# PixelPerch: notes for coding agents and contributors
+# PixelNotch: notes for coding agents and contributors
 
 A Dynamic-Island-style notch, a taskbar replacement ("the dock"), and since
-1.4.2 a Start, a Search and an Alt+Tab of its own, for Windows 11, and since 1.4.0 for Windows 10 (version 2004 on) and ARM64. One Rust
+1.4.3 a Start, a Search and an Alt+Tab of its own, for Windows 11, and since 1.4.0 for Windows 10 (version 2004 on) and ARM64. One Rust
 program of about 3 MB, no framework, no web view. The
 [README](README.md) says what it does for people; this file says how it works
 and what to watch out for. Keep it true: when you change something described
@@ -23,7 +23,7 @@ powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft 
 
 - Rust 2024, `windows` crate 0.101, MSVC toolchain. `.cargo/config.toml` links
   the C runtime statically, so no redistributable is needed.
-- `.github/workflows/build-installer.yml` tests and builds `PixelPerch-Setup.exe`
+- `.github/workflows/build-installer.yml` tests and builds `PixelNotch-Setup.exe`
   on every push. Download it from that run's Actions artifacts; this does not
   publish a release or sign update metadata.
 - `#[ignore]`d tests touch the real PC (they read windows, start Office or
@@ -93,7 +93,7 @@ Less memory and less CPU come first here. What was found to cost a lot
   the driver copy all of it.
 - **Windows' shell keeps each icon it reads**, 256 px large, in the process that
   asked, for ever. `icon_helper.rs` reads them in a process that ends soon
-  after (`pixelperch.exe --icons`). In a background thread use
+  after (`pixelnotch.exe --icons`). In a background thread use
   `icon_pixels_aside`, never `icon_pixels`.
 - **Surfaces share large pictures**, and a small one that stays keeps all of
   its picture. What comes and goes is made on `RenderDevice::apart`.
@@ -157,7 +157,7 @@ an identity; the setup refuses older ones. What differs on Windows 10:
   Fluent ones. Some glyphs aren't in MDL2: `old_glyph` in `ui/painter.rs` gives
   each another. A new icon needs a look there.
 - **Windows' own volume popup** has another window (`CLASS_10` in `popups/osd.rs`).
-- **The identity package** is `pixelperch-win10.msix` (see "Setup").
+- **The identity package** is `pixelnotch-win10.msix` (see "Setup").
 - `NP_AS_10=1` makes tests draw as Windows 10 does.
 
 ARM64 is the same source built for `aarch64-pc-windows-msvc`, with files of its
@@ -205,7 +205,7 @@ copies ask the newest release for `update-arm64.json`.
   two seconds after such a click the app is brought forward once more, and only
   if a real fullscreen window (not a maximised one) took the front without a
   click or key of the user's.
-- **PixelPerch's own windows** are known by process id, not by path, and their
+- **PixelNotch's own windows** are known by process id, not by path, and their
   button falls back to the window's own icon (`icon_sources`, #261).
 - **A tucked dock comes out when an app flashes** (`Hiding::flash` in `hide.rs`,
   `show_flash` in `tuck.rs`, #293), never over a game.
@@ -295,19 +295,19 @@ Installing is per user: no administrator, an entry in `HKCU\...\Uninstall`, a
 Start menu shortcut, and the Run entry the app itself writes at its start.
 
 **Package identity** (`setup/identity.rs`). Reading notifications needs one. A
-small signed package (`package\pixelperch.msix`) with an "external location"
+small signed package (`package\pixelnotch.msix`) with an "external location"
 gives it to the exe in its folder.
 
 - Windows ends every process of a package when the package is removed. So the
   setup must not belong to it: as built, the manifest names a package that
-  doesn't exist (`PixelPerch.SetupApp`), and installing writes the same bytes
-  with `PixelPerch.Personal`. Both names have the same length on purpose.
+  doesn't exist (`PixelNotch.SetupApp`), and installing writes the same bytes
+  with `PixelNotch.Personal`. Both names have the same length on purpose.
 - **The portable copy** never goes through the installer, so `release.ps1` writes
   that name into it. Copies up to 1.3.0 still had the setup's name, and "Set up"
   in the Notifications tab did nothing (#253): `identity::set_up` now renames
   such an exe first (`install::become_app`), then registers and starts again.
-- Windows 10 and ARM64 have packages of their own (`pixelperch-win10.msix`,
-  `pixelperch-arm64.msix`) with a second certificate, made by
+- Windows 10 and ARM64 have packages of their own (`pixelnotch-win10.msix`,
+  `pixelnotch-arm64.msix`) with a second certificate, made by
   `make-package.ps1 -Others`, so nobody on Windows 11 x64 is asked again.
 - The certificate's key was destroyed after signing (`make-package.ps1`), so
   trusting it can't be abused. A new package therefore means a new certificate
@@ -331,7 +331,7 @@ is installed only on a click.
 ## Making a release
 
 1. Everything committed, tests green, on the branch that is pushed.
-2. The update key is in `..\PixelPerch-Keys\update-key.txt`, next to the
+2. The update key is in `..\PixelNotch-Keys\update-key.txt`, next to the
    repository, never inside it. **Never print, commit or upload it.** If it is
    lost, installed copies can't be updated any more. Don't run `make-keys.ps1`
    on a PC without it: that would make a different key.
@@ -347,8 +347,8 @@ is installed only on a click.
    as the release page should read; the "Which file do I need?" section is
    left out in the app.
 4. A release always has these six files, under exactly these names:
-   `PixelPerch-Setup.exe`, `PixelPerch-portable-x64.zip`, `update.json`, and
-   `PixelPerch-Setup-arm64.exe`, `PixelPerch-portable-arm64.zip`,
+   `PixelNotch-Setup.exe`, `PixelNotch-portable-x64.zip`, `update.json`, and
+   `PixelNotch-Setup-arm64.exe`, `PixelNotch-portable-arm64.zip`,
    `update-arm64.json`. If the script stops after the tag was pushed, create the
    release by hand with all six (`gh release create vX.Y.Z <files> --latest`).
 5. The README and the wiki go with it: draw all pictures again
@@ -365,7 +365,7 @@ version is a GitHub release and one upload there (Partner Center, **Start
 update**, Packages), which only the owner can do.
 
 `cargo --features store`, built and packed by `scripts\store.ps1` into
-`dist\PixelPerch-Store-<version>.msix`. It is unsigned: the Store signs it. What
+`dist\PixelNotch-Store-<version>.msix`. It is unsigned: the Store signs it. What
 to fill in there is in `package\store\listing.md`; its pictures come from
 `python scripts\pictures.py store`. `src/store.rs` is the only new module;
 everywhere else, look for `STORE`. `MinVersion` in its manifest is 10.0.19041.0
@@ -555,7 +555,7 @@ When trying things in the running app on somebody's PC:
   the first zero (`first_string` in `taskmgr/sys.rs`).
 - `WM_CLOSE` to the app's windows is not "quit". `WM_APP_QUIT` is.
 - A running exe can be renamed but not deleted. Updating relies on that;
-  `pixelperch.old` is removed at the next start.
+  `pixelnotch.old` is removed at the next start.
 - The text painter centres vertically in its rectangle. Give text only the
   height of the lines it needs.
 - Text on a composition surface must sit at whole pixels, or it shakes from one
@@ -619,7 +619,7 @@ Since then, work follows GitHub issues: each fix is its own commit naming the
 issue, the issue is closed with "coming in the next update", and releases
 gather several days of fixes.
 
-Latest release: 1.4.2 (2026-12-28): its own Start, Search and Alt+Tab. Before it
+Latest release: 1.4.3 (2026-12-28): its own Start, Search and Alt+Tab. Before it
 came 1.4.1 (2026-12-27) with two security fixes, over 30 bugs and the Recycle
 Bin on the dock, and 1.4.0 (2026-12-22), the first for Windows 10 and ARM64;
 their lists are further down. The one before was 1.3.0
@@ -696,7 +696,7 @@ New in 1.4.0 (2026-12-22):
   #210, #211, #215, #217, #234, #235 (#209), #236, #244, #247, #248, #253, #263, #268, #270,
   #272, #273, #275, #277, #279, #284, #285, #304.
 
-New in 1.4.2 (2026-12-28), besides its own Start, Search and Alt+Tab:
+New in 1.4.3 (2026-12-28), besides its own Start, Search and Alt+Tab:
 
 - **Typing with a composing keyboard** (#417): `ui/ime.rs` tells Windows where the
   drawn text cursor is (`Painter::text_cursor`, taken in `redraw`), in three ways,
@@ -709,7 +709,7 @@ New in 1.4.2 (2026-12-28), besides its own Start, Search and Alt+Tab:
   Names that only look like times are in `NOT_TIMES`. "三点" by itself can be "three
   points", so without a day, a part of the day or 半/分/钟 it is no time.
 - **Times in Turkish** (`calendar/turkish.rs`, a wish from a YouTuber's review):
-  the same for "yarın saat 3'te", only while PixelPerch speaks Turkish, as "on",
+  the same for "yarın saat 3'te", only while PixelNotch speaks Turkish, as "on",
   "at" and "15.30" mean other things elsewhere. Its signs don't matter ("yarin").
   Words left in the text are marked with `GLUE`, so that the English reader
   doesn't take them for its own. Other languages can follow in the same way.
@@ -891,7 +891,7 @@ The setup and the portable copy on GitHub stay free. The Microsoft Store's copy
 costs a one-time 1.99 USD (since 2026-12-17): the same app with the same features, so
 never build anything for only one of them.
 
-The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
+The wiki is a git repository of its own (`PixelNotch.wiki.git`, branch
 `master`); when the README or a decision changes, so does it.
 
 ## Not proven yet

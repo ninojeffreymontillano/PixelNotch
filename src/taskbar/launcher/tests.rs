@@ -554,12 +554,12 @@ fn live_start_opens() {
     let (tx, rx) = EventSender::new(HWND::default());
     let mut cfg = Config::default();
     cfg.taskbar.preview = true;
-    cfg.taskbar.start_opens = crate::config::Opens::PixelPerch;
+    cfg.taskbar.start_opens = crate::config::Opens::PixelNotch;
     // The dock's pins, without asking Windows for the owner's.
     cfg.taskbar.pinned = Some(PROGRAMS.iter().map(|p| p.1.to_string()).collect());
     cfg.taskbar.windows_pins = Some(Vec::new());
     cfg.taskbar.start_pinned = cfg.taskbar.pinned.clone();
-    cfg.taskbar.search_opens = crate::config::Opens::PixelPerch;
+    cfg.taskbar.search_opens = crate::config::Opens::PixelNotch;
     let pump = |ms: u64| {
         let until = Instant::now() + std::time::Duration::from_millis(ms);
         let mut m = MSG::default();
@@ -654,7 +654,7 @@ fn live_start_opens() {
 
 /// What each thing done in the real Start, with this PC's apps, leaves in
 /// memory. Prints sizes only. Start is hidden as soon as it is open, but takes
-/// the keyboard for a moment. NP_HELPER: a built pixelperch.exe, to read the
+/// the keyboard for a moment. NP_HELPER: a built pixelnotch.exe, to read the
 /// icons as the app does. Run:
 /// cargo test live_memory_step -- --ignored --nocapture
 #[test]
@@ -668,8 +668,8 @@ fn live_memory_step_by_step() {
     let (tx, rx) = EventSender::new(HWND::default());
     let mut cfg = Config::default();
     cfg.taskbar.preview = true;
-    cfg.taskbar.start_opens = crate::config::Opens::PixelPerch;
-    cfg.taskbar.search_opens = crate::config::Opens::PixelPerch;
+    cfg.taskbar.start_opens = crate::config::Opens::PixelNotch;
+    cfg.taskbar.search_opens = crate::config::Opens::PixelNotch;
     cfg.taskbar.pinned = Some(PROGRAMS.iter().map(|p| p.1.to_string()).collect());
     cfg.taskbar.windows_pins = Some(Vec::new());
     cfg.taskbar.start_pinned = cfg.taskbar.pinned.clone();

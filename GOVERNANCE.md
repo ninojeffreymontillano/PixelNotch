@@ -1,12 +1,12 @@
-# How PixelPerch is run
+# How PixelNotch is run
 
-PixelPerch is a small project with one maintainer and many contributors. This
+PixelNotch is a small project with one maintainer and many contributors. This
 page says who decides what, and how.
 
 ## Who does what
 
 - **The maintainer**, [@Rover1218](https://github.com/Rover1218), decides what
-  goes into PixelPerch, tests and merges pull requests, answers security
+  goes into PixelNotch, tests and merges pull requests, answers security
   reports and makes the releases. Only the maintainer can change the `main`
   branch, sign updates and publish to the Microsoft Store.
 - **Contributors** are everyone who reports a bug, translates, suggests an idea
@@ -22,7 +22,7 @@ will ask someone who has helped well for a while, and this page will name them.
   [issues](https://github.com/Rover1218/PixelPerch/issues) and
   [discussions](https://github.com/Rover1218/PixelPerch/discussions).
 - The maintainer listens, then decides. An idea is more likely to be taken when
-  it helps many people, keeps PixelPerch small and fast, and doesn't break
+  it helps many people, keeps PixelNotch small and fast, and doesn't break
   whenever Windows updates.
 - When the answer is no, the issue says why. Bigger decisions are listed in the
   wiki, under
@@ -43,7 +43,7 @@ Files that sign or pack a release are changed only by the maintainer.
 
 - A new version comes out about once a week, sooner for a serious problem.
 - Installed copies from GitHub accept an update only when it is signed with
-  PixelPerch's own key. Only the maintainer holds that key, and it is never in
+  PixelNotch's own key. Only the maintainer holds that key, and it is never in
   this repository.
 - Every release lists its changes on the
   [releases page](https://github.com/Rover1218/PixelPerch/releases).
@@ -67,7 +67,7 @@ at reports and keeps them private.
 
 ## If the maintainer stops
 
-PixelPerch is under the [MIT licence](LICENSE), so anyone may carry it on under
+PixelNotch is under the [MIT licence](LICENSE), so anyone may carry it on under
 its terms. If the maintainer has to stop, they will say so in the README.
 
 ## Changing this page

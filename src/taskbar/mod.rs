@@ -1319,7 +1319,7 @@ impl Host {
 
     /// The Windows key and Win+S are ours only while they open something of ours.
     fn watch_launcher_keys(&self) {
-        let on = |o: crate::config::Opens| self.mode == Mode::Real && self.cfg.win_keys && o == crate::config::Opens::PixelPerch;
+        let on = |o: crate::config::Opens| self.mode == Mode::Real && self.cfg.win_keys && o == crate::config::Opens::PixelNotch;
         numkeys::want(on(self.cfg.start_opens), on(self.cfg.search_opens));
     }
 

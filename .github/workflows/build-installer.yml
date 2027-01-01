@@ -33,12 +33,12 @@ jobs:
           Build-Small x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { throw 'Building the installer failed' }
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target\x86_64-pc-windows-msvc\release\pixelperch.exe dist\PixelPerch-Setup.exe
+          Copy-Item target\x86_64-pc-windows-msvc\release\pixelnotch.exe dist\PixelNotch-Setup.exe
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: PixelPerch-Setup
-          path: dist/PixelPerch-Setup.exe
+          name: PixelNotch-Setup
+          path: dist/PixelNotch-Setup.exe
           if-no-files-found: error
           retention-days: 30

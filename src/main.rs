@@ -78,15 +78,15 @@ pub fn ui_thread() -> Result<DispatcherQueueController> {
 }
 
 fn run() -> Result<()> {
-    // `pixelperch.exe --settings` opens the Settings window.
+    // `pixelnotch.exe --settings` opens the Settings window.
     let args: Vec<String> = std::env::args().collect();
-    // `pixelperch.exe --watchdog <pid>` restores Windows' taskbar if that
+    // `pixelnotch.exe --watchdog <pid>` restores Windows' taskbar if that
     // process dies while it is hidden. Not a second instance of the app.
     if let Some(pid) = taskbar::watchdog::watchdog_pid(&args) {
         taskbar::watchdog::run(pid);
         return Ok(());
     }
-    // `pixelperch.exe --icons` reads icons for the app that started it.
+    // `pixelnotch.exe --icons` reads icons for the app that started it.
     if taskbar::icon_helper::is_helper(&args) {
         taskbar::icon_helper::run();
         return Ok(());
@@ -102,7 +102,7 @@ fn run() -> Result<()> {
     // Before it counts as running: opened by hand meanwhile, that one starts.
     launch::let_screens_settle(args);
     unsafe {
-        let mutex = CreateMutexW(None, true, w!("Local\\PixelPerch.Personal.SingleInstance"))?;
+        let mutex = CreateMutexW(None, true, w!("Local\\PixelNotch.Personal.SingleInstance"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             // Sign-in should not disturb the already-running copy, even if it is paused.
             if launch::opens_settings(args, true)

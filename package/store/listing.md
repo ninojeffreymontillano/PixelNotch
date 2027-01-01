@@ -1,6 +1,6 @@
 # What to fill in at the Microsoft Store
 
-In Partner Center, on PixelPerch's page, click **Start submission**. The page
+In Partner Center, on PixelNotch's page, click **Start submission**. The page
 names are the ones there. Copy the texts as they are.
 
 ## Pricing and availability
@@ -33,7 +33,7 @@ It is an app, not a game. Answer truthfully; these are the facts:
 
 ## Packages
 
-Upload `dist\PixelPerch-Store-<version>.msix`. Device family: only Windows 10/11
+Upload `dist\PixelNotch-Store-<version>.msix`. Device family: only Windows 10/11
 Desktop (Microsoft's name for it). `MinVersion` in `AppxManifest.xml` says from
 which Windows on: since 1.4.0 that is Windows 10, version 2004 (build 19041), the
 oldest one the app runs on. Up to 1.3.0 it was Windows 11.
@@ -46,10 +46,10 @@ made for ARM is on GitHub.
 ### Description
 
 ```text
-PixelPerch puts a small pill at the top of your screen. Point at it, and it opens into an island with the things you use all day. Move away, and it is small again.
+PixelNotch puts a small pill at the top of your screen. Point at it, and it opens into an island with the things you use all day. Move away, and it is small again.
 
 FREE ON GITHUB, PAID HERE
-PixelPerch is open source, and the same app is free on GitHub. Buying it here supports its development and gives you automatic updates from the Store. If you already got it here for free, thank you for being early.
+PixelNotch is open source, and the same app is free on GitHub. Buying it here supports its development and gives you automatic updates from the Store. If you already got it here for free, thank you for being early.
 
 WHAT IS IN THE ISLAND
 • Music: whatever plays on your PC, with a seek bar, volume and, if you like, synced lyrics, on the closed island too
@@ -66,7 +66,7 @@ WHAT IS IN THE ISLAND
 Every tab can be switched off. Volume, brightness, Caps Lock and new notifications show in the island for a moment.
 
 A DOCK, IF YOU WANT ONE
-PixelPerch also has a glass dock that you can use in place of the Windows taskbar. It is off until you switch it on in Settings, Taskbar. While it is on, the Windows taskbar is hidden; switch the dock off and it is back.
+PixelNotch also has a glass dock that you can use in place of the Windows taskbar. It is off until you switch it on in Settings, Taskbar. While it is on, the Windows taskbar is hidden; switch the dock off and it is back.
 
 ITS OWN START, SEARCH AND ALT+TAB
 Three more parts, each with its own switch. Start shows the time over your wallpaper, the song that plays, your pinned apps and what you opened last. Search is a bar in the middle of the screen that grows with what it finds. Alt+Tab shows your live windows. Switch one off, and Windows' own is back.
@@ -82,7 +82,7 @@ GOOD TO KNOW
 • Windows 10 draws no blur, so the glass is a see-through tint there
 • Converting documents needs Microsoft Office or LibreOffice on the PC; pictures, sound and video need nothing
 • Weather, wallpapers and lyrics need the internet
-• PixelPerch isn't made by or connected with Microsoft
+• PixelNotch isn't made by or connected with Microsoft
 ```
 
 ### Short description
@@ -96,7 +96,7 @@ A small pill at the top of your screen that opens into music, search, reminders,
 The newest version's text; at most 1,500 characters.
 
 ```text
-PixelPerch 1.4.2 brings its own Start, Search and Alt+Tab. All three are off at first: switch on what you like.
+PixelNotch 1.4.3 brings its own Start, Search and Alt+Tab. All three are off at first: switch on what you like.
 
 New
 • Start: the time over your wallpaper, the song that plays, your pins and what you opened last (Settings, Taskbar, "Start opens")
@@ -183,7 +183,7 @@ Notifications: the Notifications tab shows the ones Windows holds. Windows may a
 
 Dock: OFF by default. To test it, open Settings, Taskbar, and switch it on. The Windows taskbar is hidden while the dock is on. To get it back, switch the dock off there, or right-click the icon in the notification area, or quit or uninstall the app. A small helper process of the app also brings the taskbar back if the app ends unexpectedly. No Windows files are changed.
 
-Start, Search and Alt+Tab: all three are OFF by default, and Windows' own work as always until the user chooses otherwise. To test them, switch the dock on, then in Settings, Taskbar, set "Start opens" and "Search opens" to PixelPerch, and in Settings, General, set "Alt+Tab shows" to PixelPerch. The Windows key and Win+S open them only while "With the Windows key too" is on, and Ctrl+Alt+Del and all other keys of Windows stay as they are. Set any of them back to Windows, or quit the app, and Windows' own is back at once. The power buttons in Start (Lock, Sleep, Hibernate, Shut down, Restart) do what those in Windows' Start do.
+Start, Search and Alt+Tab: all three are OFF by default, and Windows' own work as always until the user chooses otherwise. To test them, switch the dock on, then in Settings, Taskbar, set "Start opens" and "Search opens" to PixelNotch, and in Settings, General, set "Alt+Tab shows" to PixelNotch. The Windows key and Win+S open them only while "With the Windows key too" is on, and Ctrl+Alt+Del and all other keys of Windows stay as they are. Set any of them back to Windows, or quit the app, and Windows' own is back at once. The power buttons in Start (Lock, Sleep, Hibernate, Shut down, Restart) do what those in Windows' Start do.
 
 Quick Controls: each tile changes the Windows switch of the same name, only when the user clicks it, and the same way back with the next click. The first time the Wi-Fi list is opened, Windows may ask for access to location, because it counts the names of nearby networks as that. The app only shows the list; it never works out, saves or sends a location from it. The weather is for a place the user types. If access is refused, everything else still works.
 
@@ -197,7 +197,7 @@ Keyboard: Alt+Space opens search, Ctrl+Print Screen takes a screenshot; both can
 ### Restricted capabilities: runFullTrust
 
 ```text
-PixelPerch is a Win32 desktop app written in Rust and packaged as MSIX, so it needs full trust to run at all. It uses it to draw an always-on-top window at the top of the screen, for global hotkeys, the clipboard history, starting the user's apps from search, volume and brightness, converting files the user picks, and the optional dock with live window previews. It never asks for administrator rights.
+PixelNotch is a Win32 desktop app written in Rust and packaged as MSIX, so it needs full trust to run at all. It uses it to draw an always-on-top window at the top of the screen, for global hotkeys, the clipboard history, starting the user's apps from search, volume and brightness, converting files the user picks, and the optional dock with live window previews. It never asks for administrator rights.
 ```
 
 ## Afterwards

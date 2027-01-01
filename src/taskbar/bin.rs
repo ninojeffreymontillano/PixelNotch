@@ -362,7 +362,7 @@ mod tests {
             done(full)
         };
         assert!(pump(&mut |full| full.is_some()), "told how full it is at the start");
-        let file = std::env::temp_dir().join(format!("pixelperch-bin-test-{}.txt", std::process::id()));
+        let file = std::env::temp_dir().join(format!("pixelnotch-bin-test-{}.txt", std::process::id()));
         std::fs::write(&file, "a test of the Recycle Bin").unwrap();
         recycle(vec![file.to_str().unwrap().to_string()]);
         let gone = pump(&mut |_| !file.exists());

@@ -87,7 +87,7 @@ mod tests {
     #[test]
     fn a_start_by_hand_never_waits_and_the_screens_can_be_read() {
         let start = Instant::now();
-        let_screens_settle(&["pixelperch.exe".into(), "--settings".into()]);
+        let_screens_settle(&["pixelnotch.exe".into(), "--settings".into()]);
         assert!(start.elapsed() < Duration::from_secs(1));
         assert_eq!(screens(), screens(), "nothing changes by itself");
     }

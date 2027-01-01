@@ -1,4 +1,4 @@
-//! Icons read by a process of its own (`pixelperch.exe --icons`), which ends a
+//! Icons read by a process of its own (`pixelnotch.exe --icons`), which ends a
 //! few seconds after the last one. Windows' shell keeps every icon it has read
 //! in the process that asked, 256 px large, and never lets go of them: the
 //! icons of all apps took 50 MB and more here. This way they go with it.
@@ -273,7 +273,7 @@ mod tests {
         assert_eq!(next_answer(&answers, Duration::from_secs(5)).unwrap_err().kind(), std::io::ErrorKind::BrokenPipe, "it ended");
     }
 
-    /// Run with NP_HELPER set to a built pixelperch.exe:
+    /// Run with NP_HELPER set to a built pixelnotch.exe:
     /// cargo test live_the_helper -- --ignored --nocapture
     #[test]
     #[ignore = "needs a built program"]
@@ -318,7 +318,7 @@ mod tests {
     #[test]
     fn only_its_own_word_makes_a_helper() {
         let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-        assert!(is_helper(&args(&["pixelperch.exe", "--icons"])));
-        assert!(!is_helper(&args(&["pixelperch.exe"])) && !is_helper(&args(&["pixelperch.exe", "--settings"])));
+        assert!(is_helper(&args(&["pixelnotch.exe", "--icons"])));
+        assert!(!is_helper(&args(&["pixelnotch.exe"])) && !is_helper(&args(&["pixelnotch.exe", "--settings"])));
     }
 }

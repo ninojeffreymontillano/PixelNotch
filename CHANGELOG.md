@@ -1,22 +1,22 @@
 # Changelog
 
-What changed in each version of PixelPerch, newest first: the notes of each release on GitHub. The app shows them in Settings, Data & about, What's new.
+What changed in each version of PixelNotch, newest first: the notes of each release on GitHub. The app shows them in Settings, Data & about, What's new.
 
-# 1.4.2 (2026-12-28)
+# 1.4.3 (2026-12-28)
 
-**PixelPerch now has its own Start, Search and Alt+Tab.** All three are off at first: switch on what you like, and Windows' own come back with the same switch.
+**PixelNotch now has its own Start, Search and Alt+Tab.** All three are off at first: switch on what you like, and Windows' own come back with the same switch.
 
 ## Which file do I need?
 | Your PC | Setup (recommended) | Portable, without installing |
 |---|---|---|
-| **Windows 11 or 10**, Intel or AMD (most PCs) | [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.2/PixelPerch-Setup.exe) | [PixelPerch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.2/PixelPerch-portable-x64.zip) |
-| **Windows on ARM** (Snapdragon) | [PixelPerch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.2/PixelPerch-Setup-arm64.exe) | [PixelPerch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.2/PixelPerch-portable-arm64.zip) |
+| **Windows 11 or 10**, Intel or AMD (most PCs) | [PixelNotch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.3/PixelNotch-Setup.exe) | [PixelNotch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.3/PixelNotch-portable-x64.zip) |
+| **Windows on ARM** (Snapdragon) | [PixelNotch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.3/PixelNotch-Setup-arm64.exe) | [PixelNotch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.3/PixelNotch-portable-arm64.zip) |
 
-- **Not sure?** Take `PixelPerch-Setup.exe`. Your processor is named in Windows Settings, System, About.
-- **Already have PixelPerch?** You don't need to download anything: click **Update** when it shows in the island.
+- **Not sure?** Take `PixelNotch-Setup.exe`. Your processor is named in Windows Settings, System, About.
+- **Already have PixelNotch?** You don't need to download anything: click **Update** when it shows in the island.
 - **Windows 10** needs version 2004 or later.
-- **Portable:** unzip it anywhere and open `pixelperch.exe`.
-- `update.json` and `update-arm64.json` are for PixelPerch's own updates, and "Source code" is for developers. You don't need them.
+- **Portable:** unzip it anywhere and open `pixelnotch.exe`.
+- `update.json` and `update-arm64.json` are for PixelNotch's own updates, and "Source code" is for developers. You don't need them.
 
 ## New
 - **The dock's own Start**, for those who want one: your desktop's picture with the time, the song that plays, pinned apps on tiles in their own colours, what you installed lately, all apps by letter, your account, and Lock, Sleep, Hibernate, Shut down and Restart. It is off at first: **Settings, Taskbar, Start opens** (#336)
@@ -25,9 +25,9 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 - **The lyrics come first** on the closed island: the line being sung is the large one, the song's title is small below it. They can also stay over maximised windows: **Settings, Music, Pin lyrics over maximised windows**. Thanks @Omer-Gever (#427, #432, #433)
 - **A hidden dock can stay out while an app has a notification**: **Settings, Taskbar, Stay visible on notifications**. Thanks @Omer-Gever (#424, #434)
 - **A switch for the battery** on the dock. Thanks @TheKyuke (#392, #435)
-- **PixelPerch is on Discord**: a button in Settings, Data & about
+- **PixelNotch is on Discord**: a button in Settings, Data & about
 - **Reminders and tasks in Chinese, Japanese and Korean**: write the time in your own words, such as `明天下午3点开会`, `明日15時に会議` or `내일 오후 3시 회의`. Thanks @iajiao (#417)
-- **Reminders and tasks in Turkish**, when PixelPerch is in Turkish: `yarın saat 3'te toplantı`, `cuma kirayı öde`, `yarım saat sonra ara`. Thanks to Ebrar Bigeç, who asked for it with a [video about PixelPerch in Turkish](https://www.youtube.com/watch?v=YzYTLvBZ9Z8)
+- **Reminders and tasks in Turkish**, when PixelNotch is in Turkish: `yarın saat 3'te toplantı`, `cuma kirayı öde`, `yarım saat sonra ara`. Thanks to Ebrar Bigeç, who asked for it with a [video about PixelNotch in Turkish](https://www.youtube.com/watch?v=YzYTLvBZ9Z8)
 - **Compact status icons**: turn it on in Settings, Taskbar, and the icons beside the clock stand closer together, at the same size. Thanks @lijoantony7 (#412, #421)
 
 ## Fixes
@@ -44,19 +44,19 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 
 # 1.4.1 (2026-12-27)
 
-**PixelPerch 1.4.1 fixes two security problems that were reported privately, so everyone should update.** It also fixes more than 30 bugs, and brings the Recycle Bin on the dock, your choice of which icons by the clock stay there, and cut, copy and paste in every box.
+**PixelNotch 1.4.1 fixes two security problems that were reported privately, so everyone should update.** It also fixes more than 30 bugs, and brings the Recycle Bin on the dock, your choice of which icons by the clock stay there, and cut, copy and paste in every box.
 
 ## Which file do I need?
 | Your PC | Setup (recommended) | Portable, without installing |
 |---|---|---|
-| **Windows 11 or 10**, Intel or AMD (most PCs) | [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelPerch-Setup.exe) | [PixelPerch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelPerch-portable-x64.zip) |
-| **Windows on ARM** (Snapdragon) | [PixelPerch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelPerch-Setup-arm64.exe) | [PixelPerch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelPerch-portable-arm64.zip) |
+| **Windows 11 or 10**, Intel or AMD (most PCs) | [PixelNotch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelNotch-Setup.exe) | [PixelNotch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelNotch-portable-x64.zip) |
+| **Windows on ARM** (Snapdragon) | [PixelNotch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelNotch-Setup-arm64.exe) | [PixelNotch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.1/PixelNotch-portable-arm64.zip) |
 
-- **Not sure?** Take `PixelPerch-Setup.exe`. Your processor is named in Windows Settings, System, About.
-- **Already have PixelPerch?** You don't need to download anything: click **Update** when it shows in the island.
+- **Not sure?** Take `PixelNotch-Setup.exe`. Your processor is named in Windows Settings, System, About.
+- **Already have PixelNotch?** You don't need to download anything: click **Update** when it shows in the island.
 - **Windows 10** needs version 2004 or later.
-- **Portable:** unzip it anywhere and open `pixelperch.exe`.
-- `update.json` and `update-arm64.json` are for PixelPerch's own updates, and "Source code" is for developers. You don't need them.
+- **Portable:** unzip it anywhere and open `pixelnotch.exe`.
+- `update.json` and `update-arm64.json` are for PixelNotch's own updates, and "Source code" is for developers. You don't need them.
 
 ## New
 - **What's new** in Settings, Data & about: every version's notes, as on this page, right in the app. Pick a version to read what it brought.
@@ -73,7 +73,7 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 - **Screen time by month and year**: a month is a calendar, a year has a bar for each month, and you see how much more or less it was than the one before. It is kept for 2 weeks as until now, or longer if you choose so in Settings, Tabs, "Keep screen time". Thanks @Omer-Gever (#407)
 - **The clock beside the song**: with the title or lyrics on the closed island, turn on "Clock while music plays" in Settings, Music, and the time stays at the end. Thanks @JAnoxill (#409)
 - **Sums with a decimal comma** in Search: `1,5*2` gives 3. Thanks @MSelcukAkbas (#381)
-- **One small question:** after you have used the island on seven days, PixelPerch asks once if you like it, and never again. A click opens its page on GitHub for a star, or in the copy from the Microsoft Store, the rating there.
+- **One small question:** after you have used the island on seven days, PixelNotch asks once if you like it, and never again. A click opens its page on GitHub for a star, or in the copy from the Microsoft Store, the rating there.
 
 ## Security
 - **The dock ignores fake "a window is minimising" messages.** Another program on your PC could send one to make the dock crash or change its memory. Thanks @SWAN-HTET-NAING for reporting it privately ([GHSA-grp4-h77j-fgxm](https://github.com/Rover1218/PixelPerch/security/advisories/GHSA-grp4-h77j-fgxm))
@@ -89,7 +89,7 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 - **The dock over a fullscreen game**: its menus and the hidden icons open in front of Start, and the dock stays until you're done with it. Thanks @rambarr01 (#357, #359)
 - **Windows 10: a window opened again from the dock** should no longer stay invisible until you use Alt+Tab. Thanks @Thatsomebullshit (#363)
 - **Windows 10: tray icons show on the dock** instead of all being hidden under `^`, and you choose which ones in Settings. Thanks @aktastarik (#398)
-- **Maximised windows stop above the dock** as soon as you switch Auto-hide off or change the dock's size. Before, the dock covered their bottom edge until PixelPerch started again. Thanks @AbdullahShehzad22 (#410)
+- **Maximised windows stop above the dock** as soon as you switch Auto-hide off or change the dock's size. Before, the dock covered their bottom edge until PixelNotch started again. Thanks @AbdullahShehzad22 (#410)
 - **Fullscreen games come back from the dock the way they do with Alt+Tab.** This should keep the mouse on the game's screen when you have two. Thanks @m4son (#405)
 - **With more than one screen**, a window minimises to its button on the dock of its own screen, not always on the first one. Thanks @aktastarik (#400)
 - **Switching tabs in the island is smoother**: only the dot under the icons moves, instead of the whole tab being drawn again. Thanks @casual1st (#394)
@@ -101,7 +101,7 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 - **The dock's Start button opens other Start menus again**, such as StartOne, as it did before 1.4.0. Thanks @psgonzalogr (#330)
 - **Spotifast's volume**: the slider in the Music tab moves the sound you hear. Thanks @Lock8d (#236)
 - **A click on a notification** goes to an app that is only by the clock, such as QQ, instead of starting it again. Thanks @Siha0569 (#284)
-- **Close window and End task** aren't offered for programs run as administrator: Windows doesn't let PixelPerch close those. Thanks @Siha0569 (#281)
+- **Close window and End task** aren't offered for programs run as administrator: Windows doesn't let PixelNotch close those. Thanks @Siha0569 (#281)
 - **Right-click on tray icons**: more apps that were open before the dock show their own menu. Thanks @yqiuwen (#332)
 - **Duplicate tray icons** on the dock, left behind when an app such as FortiClient starts its icon again, go away by themselves. Thanks @casual1st (#365, #366)
 - **Tray icons that were missing from the dock**, such as Windows Security and WhatsApp from the Microsoft Store, now show. Thanks @casual1st and @nguyendangphiks95-web (#353, #367, #368)
@@ -121,29 +121,29 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 - **Wallpapers** can be set on PCs where Windows' usual way fails. Thanks @Convoluted-Dense (#374)
 - Two Turkish settings call the dock by its name. Thanks @MSelcukAkbas (#382)
 - **Chrome web apps pinned to the dock** no longer show a blank page after a cleaner deletes their icons. Thanks @victorjiax (#313)
-- **Screenshots are kept** even when Windows won't let PixelPerch into your Screenshots folder (Controlled folder access, or a OneDrive folder that isn't there). They go to PixelPerch's own folder and still show in the Tools tab. Thanks @Krish5706 (#312)
+- **Screenshots are kept** even when Windows won't let PixelNotch into your Screenshots folder (Controlled folder access, or a OneDrive folder that isn't there). They go to PixelNotch's own folder and still show in the Tools tab. Thanks @Krish5706 (#312)
 - More tests for Windows 10. Thanks @zombiek731 (#309, #310, #311)
 
 # 1.4.0 (2026-12-22)
 
-**PixelPerch 1.4.0 is the most stable version so far.** It has more than 40 fixes, big and small, and is more lightweight: it gives memory back soon after the island closes, and does less work in the background.
+**PixelNotch 1.4.0 is the most stable version so far.** It has more than 40 fixes, big and small, and is more lightweight: it gives memory back soon after the island closes, and does less work in the background.
 
 ## Which file do I need?
 | Your PC | Setup (recommended) | Portable, without installing |
 |---|---|---|
-| **Windows 11 or 10**, Intel or AMD (most PCs) | [PixelPerch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelPerch-Setup.exe) | [PixelPerch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelPerch-portable-x64.zip) |
-| **Windows on ARM** (Snapdragon) | [PixelPerch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelPerch-Setup-arm64.exe) | [PixelPerch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelPerch-portable-arm64.zip) |
+| **Windows 11 or 10**, Intel or AMD (most PCs) | [PixelNotch-Setup.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelNotch-Setup.exe) | [PixelNotch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelNotch-portable-x64.zip) |
+| **Windows on ARM** (Snapdragon) | [PixelNotch-Setup-arm64.exe](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelNotch-Setup-arm64.exe) | [PixelNotch-portable-arm64.zip](https://github.com/Rover1218/PixelPerch/releases/download/v1.4.0/PixelNotch-portable-arm64.zip) |
 
-- **Not sure?** Take `PixelPerch-Setup.exe`. Your processor is named in Windows Settings, System, About.
-- **Already have PixelPerch?** You don't need to download anything: click **Update** when it shows in the island.
+- **Not sure?** Take `PixelNotch-Setup.exe`. Your processor is named in Windows Settings, System, About.
+- **Already have PixelNotch?** You don't need to download anything: click **Update** when it shows in the island.
 - **Windows 10** needs version 2004 or later.
-- **Portable:** unzip it anywhere and open `pixelperch.exe`.
-- `update.json` and `update-arm64.json` are for PixelPerch's own updates, and "Source code" is for developers. You don't need them.
+- **Portable:** unzip it anywhere and open `pixelnotch.exe`.
+- `update.json` and `update-arm64.json` are for PixelNotch's own updates, and "Source code" is for developers. You don't need them.
 
 ## New
 **Windows 10 and ARM64**
 - **Windows 10**, version 2004 or later, with the same setup file, and in the Microsoft Store. Windows 10 has no blur, so the glass is a see-through tint. This is the first version for it and it needs your help: [tell us what doesn't work](https://github.com/Rover1218/PixelPerch/issues). Thanks @rajaabdurrafay for trying it on a real Windows 10 PC, and @zombiek731 for a version of it (#295)
-- **ARM64** (Snapdragon laptops) with a setup of its own: `PixelPerch-Setup-arm64.exe`. A first version too. Thanks for the idea and the groundwork in #289
+- **ARM64** (Snapdragon laptops) with a setup of its own: `PixelNotch-Setup-arm64.exe`. A first version too. Thanks for the idea and the groundwork in #289
 
 **Island**
 - **Choose what stands beside the time** on the closed island: the weekday, the date, Windows' short date, or only the time (#163)
@@ -189,7 +189,7 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 ## Fixed
 **Dock**
 - An app clicked while Start is open over a fullscreen game stays in front of it (#304)
-- PixelPerch's own Settings window always has its icon (#261)
+- PixelNotch's own Settings window always has its icon (#261)
 - The Show desktop line stands in the middle of its light, and turning it on turns Show desktop on
 - No window stays on top of everything after Show desktop or Win+D (#194, #197)
 - Windows of programs run as administrator get their button, and open again after being minimised. Thanks @casual1st (#160, #234)
@@ -205,13 +205,13 @@ What changed in each version of PixelPerch, newest first: the notes of each rele
 - Each keyboard language shows once. Thanks @Omer-Gever (#240, #237)
 - File Explorer's and Zalo's windows join their pins. Thanks @toanvc0910 for Zalo (#171, #176)
 - Start opens over fullscreen apps and windows run as administrator. Thanks @casual1st (#235, #209)
-- A click on PixelPerch's own dock icon opens Settings. Thanks @Fearfull12 (#231, #223)
+- A click on PixelNotch's own dock icon opens Settings. Thanks @Fearfull12 (#231, #223)
 - Windows' Search is no longer cut off beside a dock on the side (#277)
 
 **Island**
 - **The portable copy can show notifications**: "Set up" in the Notifications tab did nothing there (#253). Update, then click it once more
 - Spotify from its website, and other players that are only in the Start menu, get their button in the empty Music tab (#261)
-- PixelPerch starts again by itself when the graphics driver restarts (#189)
+- PixelNotch starts again by itself when the graphics driver restarts (#189)
 - Muting the microphone also mutes the one used for calls. Thanks @pasqualezicchillodev (#202)
 - The volume slider works with players whose sound comes from a helper program, such as Spotifast (#236)
 - The time bar can be dragged only when the player allows it (#244), and players that don't report a song's length say so. Thanks @MiniFullC (#247)
@@ -360,11 +360,11 @@ New:
 - **Pick the music player to follow** when several are playing (Settings, Music) (#27).
 - **Find any running app** in the Task Manager panel by typing, and scroll the list with the wheel (#22).
 - **The clipboard can skip an app's copies** (the ⊘ on a card), and no longer keeps the same picture twice (#22).
-- **Right-click the island** for PixelPerch's menu, and the tray icon can be hidden (#20, #22; thanks, InduwaraSMPN).
+- **Right-click the island** for PixelNotch's menu, and the tray icon can be hidden (#20, #22; thanks, InduwaraSMPN).
 - **Vietnamese** (thanks, nguyendangphiks95-web) and **Turkish** (#22, #32).
 - **A portable zip** with each release, for running without installing (#31).
 - **A "Mono" grey theme** and a Windows-blue Start option.
-- **Support PixelPerch**: if you'd like to buy me a coffee, there's a link at the bottom of Settings. ❤️
+- **Support PixelNotch**: if you'd like to buy me a coffee, there's a link at the bottom of Settings. ❤️
 
 Fixes:
 
@@ -375,21 +375,21 @@ Fixes:
 - **No taskbar blink** at Windows startup with the dock on.
 - **The island sits below a bar along the top of the screen**, and follows the dock when it moves to or from the top (#18).
 - **The thin line keeps its own colour** unless the island takes the music's colour (#7).
-- **The tray icon's menu follows PixelPerch's dark or light theme**, and tabs have the same margin below as at the sides (#22).
+- **The tray icon's menu follows PixelNotch's dark or light theme**, and tabs have the same margin below as at the sides (#22).
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. Prefer no install? Get `PixelPerch-portable-x64.zip`. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. Prefer no install? Get `PixelNotch-portable-x64.zip`. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
 
 # 1.2.7 (2026-12-11)
 
 New:
 
-- **PixelPerch in your language:** Portuguese (Brazil), Spanish, French, German, Chinese (Simplified), Japanese, Korean, Hindi and Russian (Settings, General, Language).
+- **PixelNotch in your language:** Portuguese (Brazil), Spanish, French, German, Chinese (Simplified), Japanese, Korean, Hindi and Russian (Settings, General, Language).
 - **Touch:** swipe the open island to change tabs or close it, and drag lists and Settings to scroll.
 - **A new look for Settings**, with grouped cards and clearer switches.
 - **The battery on the dock** opens the island's controls or Windows' quick settings, your choice (Settings, Taskbar). Windows' panel closes on a click anywhere, or on the battery again.
 - **End task** in a dock app's right-click menu, when Windows' own End task setting is on (Settings, System, Advanced).
 - **Right-click the dock's Start** for Windows' Win+X menu.
-- **Click a notification** to open its app. Apps you mute in Windows' notification settings stay muted in PixelPerch.
+- **Click a notification** to open its app. Apps you mute in Windows' notification settings stay muted in PixelNotch.
 - New options: **Windows go under the dock**, **Volume with the wheel** and **Line on Show desktop** (Settings, Taskbar); **Thin line while music plays** (Settings, General); **Solid when closed** (Settings, Appearance).
 - **Change tabs with the wheel or touchpad**, one tab per notch.
 - **The battery icon turns green while charging** (thanks, movlution).
@@ -402,7 +402,7 @@ Fixes:
 - **Tray icons of apps that were ended** go away by themselves.
 - **Maximised windows** keep the dock's space after Windows changes it (#9).
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
 
 # 1.2.6 (2026-12-10)
 
@@ -421,7 +421,7 @@ Fixes:
 - **The music picture follows the track.**
 - **The dock** rests at a roomier size, grows a little under the pointer, and no longer jumps when the pointer leaves or moves between a button and its previews.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
 
 # 1.2.5 (2026-12-09)
 
@@ -433,7 +433,7 @@ Fixes for the dock:
 - **Labels are centred over their button**, not over the one beside it.
 - **The battery** sits in the middle of its highlight.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island. From the Microsoft Store, the update comes through the Store.
 
 # 1.2.4 (2026-12-08)
 
@@ -441,7 +441,7 @@ The same app as 1.1.3 with a new version number. Nothing else has changed.
 
 Coming from 1.1.2 or older? You also get the fixes of [1.1.3](https://github.com/Rover1218/PixelPerch/releases/tag/v1.1.3): the Bluetooth, Wi-Fi and night light switches in Quick Controls, and notifications that are no longer read once their tab is off.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.1.3 (2026-12-08)
 
@@ -449,21 +449,21 @@ Coming from 1.1.2 or older? You also get the fixes of [1.1.3](https://github.com
 - **Night light:** several fast clicks now end the way the last one left it.
 - **Notifications:** they are no longer read once you switch their tab off. Before, that only counted after a restart.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.1.2 (2026-12-07)
 
-- **Icons by the clock:** on some PCs a few of them, such as Steam's or PixelPerch's own, could not be clicked after signing in to Windows. That is fixed.
+- **Icons by the clock:** on some PCs a few of them, such as Steam's or PixelNotch's own, could not be clicked after signing in to Windows. That is fixed.
 - **Right click:** some older apps did not open their menu when their icon by the clock was right-clicked. They do now.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.1.1 (2026-12-07)
 
 - **Screen time:** it now also shows how long an app ran in the background, such as Discord behind a game. Only apps you have opened in the last days are counted, and only while you are at the PC. It isn't part of the total.
 - **App names:** some apps, such as NVIDIA App, showed extra letters after their name. That is fixed.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.1.0 (2026-12-07)
 
@@ -477,7 +477,7 @@ Coming from 1.1.2 or older? You also get the fixes of [1.1.3](https://github.com
 - **Screen time:** how long you used each app today and over the last 7 days. It is on from the start and stays on your PC. To switch it off, open Settings, **Tabs**.
 - **Colours:** ready colour sets for the island, or one made from your wallpaper.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.0.2 (2026-12-07)
 
@@ -485,20 +485,20 @@ Coming from 1.1.2 or older? You also get the fixes of [1.1.3](https://github.com
 - **Task Manager:** a fast disk or network no longer writes over its own label.
 - **Settings:** the open island can't be made so narrow that things overlap.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.0.1 (2026-12-07)
 
 - **Quick Controls:** what your PC doesn't have, such as Wi-Fi on a desktop with a cable, now comes last, and its grey tile no longer opens an empty list.
 
-**New here?** Download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
+**New here?** Download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. **Already have it?** Click **Update** in the island.
 
 # 1.0.0 (2026-12-07)
 
 The first release.
 
-**PixelPerch** puts a Dynamic Island at the top of your screen: music, search, clipboard history, notifications, quick settings, weather, wallpapers, screenshots, a file converter and more. If you like, it also replaces the taskbar with a glass dock.
+**PixelNotch** puts a Dynamic Island at the top of your screen: music, search, clipboard history, notifications, quick settings, weather, wallpapers, screenshots, a file converter and more. If you like, it also replaces the taskbar with a glass dock.
 
-**To install:** download `PixelPerch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. You need Windows 11.
+**To install:** download `PixelNotch-Setup.exe` below and open it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. You need Windows 11.
 
-`update.json` is for PixelPerch's own updater; you don't need it.
+`update.json` is for PixelNotch's own updater; you don't need it.

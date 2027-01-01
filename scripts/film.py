@@ -165,7 +165,7 @@ class Film:
         logo = Image.open(os.path.join(ROOT, "package", "content", "Assets", "logo.png")).convert("RGBA").resize((84 * S, 84 * S), Image.LANCZOS)
         layer = Image.new("RGBA", (W * S, H * S))
         layer.paste(logo, ((layer.width - logo.width) // 2, 96 * S), logo)
-        layer.alpha_composite(self.words("PixelPerch", font(BOLD, 50)), (0, 194 * S))
+        layer.alpha_composite(self.words("PixelNotch", font(BOLD, 50)), (0, 194 * S))
         layer.alpha_composite(self.words("Free and open source. 3 MB, written in Rust.", font(FONT, 23)), (0, 250 * S))
         return layer
 
@@ -292,7 +292,7 @@ def link_picture(made):
     put(img, smaller(d, 0.62), shape, ((1280 - shape.width) // 2, 0))
     d = smaller(made["dock"], 0.8)
     put(img, d, floating(d.width, d.height, 22), ((1280 - d.width) // 2, 640 - d.height - 18))
-    for text, f, y in [("PixelPerch", ImageFont.truetype(BOLD, 76), 404), ("Island, dock, Start, Search and Alt+Tab for Windows", ImageFont.truetype(FONT, 33), 474)]:
+    for text, f, y in [("PixelNotch", ImageFont.truetype(BOLD, 76), 404), ("Island, dock, Start, Search and Alt+Tab for Windows", ImageFont.truetype(FONT, 33), 474)]:
         soft = Image.new("RGBA", img.size)
         ImageDraw.Draw(soft).text((640, y), text, font=f, fill=(0, 0, 0, 170), anchor="mm")
         soft = soft.filter(ImageFilter.GaussianBlur(10))

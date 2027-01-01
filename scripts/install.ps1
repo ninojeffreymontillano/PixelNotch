@@ -20,6 +20,6 @@ try {
 } finally { Pop-Location }
 
 $appDir = Join-Path $root 'app'
-$setup = Start-Process (Join-Path $root 'target\x86_64-pc-windows-msvc\release\pixelperch.exe') -ArgumentList '--install-to', "`"$appDir`"" -PassThru -Wait:$false
+$setup = Start-Process (Join-Path $root 'target\x86_64-pc-windows-msvc\release\pixelnotch.exe') -ArgumentList '--install-to', "`"$appDir`"" -PassThru -Wait:$false
 if (-not $setup.WaitForExit(60000) -or $setup.ExitCode -ne 0) { throw "installing failed" }
-Write-Host "Installed to $appDir\pixelperch.exe"
+Write-Host "Installed to $appDir\pixelnotch.exe"

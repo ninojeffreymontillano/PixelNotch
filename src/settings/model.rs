@@ -110,12 +110,12 @@ pub struct Page {
 }
 
 /// Whose Start or Search the dock opens.
-const OPENS: &[(&str, &str)] = &[("windows", k!("Windows")), ("pixelperch", "PixelPerch")];
+const OPENS: &[(&str, &str)] = &[("windows", k!("Windows")), ("pixelnotch", "PixelNotch")];
 
 fn opens(o: Opens) -> &'static str {
     match o {
         Opens::Windows => "windows",
-        Opens::PixelPerch => "pixelperch",
+        Opens::PixelNotch => "pixelnotch",
     }
 }
 
@@ -158,7 +158,7 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("Startup, updates and where the island shows"),
             colour: Rgba(0x8A, 0x8F, 0x98, 0xFF),
             rows: vec![
-                row(k!("Start with Windows"), k!("Open PixelPerch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
+                row(k!("Start with Windows"), k!("Open PixelNotch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
                 row(k!("Look for updates"), k!("On GitHub, every hour; they are installed when you say so"), toggle("general", "updates", |c| c.general.updates)),
                 row(
                     k!("Show tray icon"),
@@ -167,7 +167,7 @@ pub fn pages() -> Vec<Page> {
                 ),
                 row(
                     k!("Alt+Tab shows"),
-                    k!("PixelPerch's own has live windows gliding past, the chosen one large"),
+                    k!("PixelNotch's own has live windows gliding past, the chosen one large"),
                     Control::Choice { table: "general", key: "alt_tab", options: OPENS, get: |c| opens(c.general.alt_tab) },
                 ).apart(),
                 row(
@@ -339,11 +339,11 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: k!("Taskbar"),
             glyph: '\u{E75B}',
-            subtitle: k!("PixelPerch's own dock"),
+            subtitle: k!("PixelNotch's own dock"),
             colour: Rgba(0x2F, 0x7F, 0xEA, 0xFF),
             rows: vec![
                 row(
-                    k!("Use PixelPerch's taskbar"),
+                    k!("Use PixelNotch's taskbar"),
                     k!("Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar."),
                     toggle("taskbar", "enabled", |c| c.taskbar.enabled),
                 ),
@@ -483,15 +483,15 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Search on the dock"), k!("The button beside Start"), toggle("taskbar", "search", |c| c.taskbar.search)),
                 row(
                     k!("Start opens"),
-                    k!("PixelPerch's own has your pins, all apps, your account and power"),
+                    k!("PixelNotch's own has your pins, all apps, your account and power"),
                     Control::Choice { table: "taskbar", key: "start_opens", options: OPENS, get: |c| opens(c.taskbar.start_opens) },
                 ),
                 row(
                     k!("Search opens"),
-                    k!("PixelPerch's own keeps its history apart from the island's"),
+                    k!("PixelNotch's own keeps its history apart from the island's"),
                     Control::Choice { table: "taskbar", key: "search_opens", options: OPENS, get: |c| opens(c.taskbar.search_opens) },
                 ),
-                row(k!("With the Windows key too"), k!("It opens PixelPerch's Start, and Win+S its Search, where chosen above"), toggle("taskbar", "win_keys", |c| c.taskbar.win_keys)),
+                row(k!("With the Windows key too"), k!("It opens PixelNotch's Start, and Win+S its Search, where chosen above"), toggle("taskbar", "win_keys", |c| c.taskbar.win_keys)),
                 row(k!("Microphone on the dock"), k!("Shows when it's muted or in use; a click opens its settings"), toggle("taskbar", "mic", |c| c.taskbar.mic)),
                 row(k!("Network on the dock"), k!("Wi-Fi or cable; a click shows how fast it is"), toggle("taskbar", "network", |c| c.taskbar.network)),
                 row(k!("Network speed always shown"), k!("Down and up beside the icon, every second"), toggle("taskbar", "net_speed", |c| c.taskbar.net_speed)),
@@ -501,7 +501,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("IME mode"), k!("Whether a Chinese, Japanese or Korean keyboard types its own letters or English"), toggle("taskbar", "ime", |c| c.taskbar.ime)),
                 row(
                     k!("Battery opens"),
-                    k!("PixelPerch's controls on the island, or Windows' quick settings"),
+                    k!("PixelNotch's controls on the island, or Windows' quick settings"),
                     Control::Choice {
                         table: "taskbar",
                         key: "battery",
@@ -662,6 +662,18 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Your calendars"), k!("Google Calendar, Outlook or Todoist, by their secret link"), Control::Calendars),
                 row(k!("A note before events"), k!("On the island, 10 minutes before each one starts"), toggle("calendar", "notes", |c| c.calendar.notes)),
+                row(k!("Desktop calendar"), k!("A movable calendar window on the desktop"), toggle("calendar", "desktop_widget", |c| c.calendar.desktop_widget)),
+                row(k!("Desktop date"), k!("A movable date window on the desktop"), toggle("calendar", "desktop_date_widget", |c| c.calendar.desktop_date_widget)),
+                row(
+                    k!("Date format"),
+                    k!("Format used by the desktop date widget"),
+                    Control::Choice {
+                        table: "calendar",
+                        key: "date_format",
+                        options: &[("full", k!("Full date")), ("long", k!("Month, day and year")), ("short", k!("Short numeric date")), ("iso", k!("ISO date")), ("weekday", k!("Weekday only"))],
+                        get: |c| c.calendar.date_format.name(),
+                    },
+                ),
             ],
         },
         Page {

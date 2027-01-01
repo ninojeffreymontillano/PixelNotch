@@ -1,4 +1,4 @@
-﻿# Footprint measurements
+# Footprint measurements
 
 TM memory = private working set (what Task Manager shows). Private bytes = committed memory incl. graphics driver. CPU = average over the run, as % of all logical CPUs.
 

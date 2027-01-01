@@ -443,11 +443,53 @@ pub struct AiApp {
 pub struct CalendarCfg {
     /// A note on the island shortly before a followed calendar's events.
     pub notes: bool,
+    /// A small movable calendar window on the desktop.
+    pub desktop_widget: bool,
+    /// Saved desktop-widget position.
+    pub widget_x: i32,
+    pub widget_y: i32,
+    /// A movable desktop date window.
+    pub desktop_date_widget: bool,
+    pub date_format: DateFormat,
+    pub date_widget_x: i32,
+    pub date_widget_y: i32,
 }
 
 impl Default for CalendarCfg {
     fn default() -> Self {
-        Self { notes: true }
+        Self {
+            notes: true,
+            desktop_widget: false,
+            widget_x: 100,
+            widget_y: 100,
+            desktop_date_widget: false,
+            date_format: DateFormat::Full,
+            date_widget_x: 420,
+            date_widget_y: 100,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DateFormat {
+    #[default]
+    Full,
+    Long,
+    Short,
+    Iso,
+    Weekday,
+}
+
+impl DateFormat {
+    pub fn name(self) -> &'static str {
+        match self {
+            DateFormat::Full => "full",
+            DateFormat::Long => "long",
+            DateFormat::Short => "short",
+            DateFormat::Iso => "iso",
+            DateFormat::Weekday => "weekday",
+        }
     }
 }
 
@@ -551,7 +593,7 @@ pub enum Opens {
     #[default]
     Windows,
     /// The dock's own.
-    PixelPerch,
+    PixelNotch,
 }
 
 /// How long the dock is (#21).
@@ -592,7 +634,7 @@ impl QuickButton {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum StartLogo {
-    /// In the accent colour, like the rest of PixelPerch.
+    /// In the accent colour, like the rest of PixelNotch.
     #[default]
     Accent,
     /// Windows' own blue.

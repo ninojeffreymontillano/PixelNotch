@@ -29,7 +29,7 @@ use crate::controls::system::{InputResult, send_keys_checked};
 use crate::log;
 
 /// Window class for the invisible, non-topmost foreground handoff helper.
-const FOCUS_CLASS: PCWSTR = w!("PixelPerchFocus");
+const FOCUS_CLASS: PCWSTR = w!("PixelNotchFocus");
 /// Safety timer to hide the handoff helper if no Windows panel takes focus.
 const TIMER_HIDE: usize = 1;
 const HIDE_MS: u32 = 450;
@@ -55,7 +55,7 @@ pub enum ShellUi {
 /// What held the foreground when the dock button was clicked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FrontKind {
-    /// One of PixelPerch's own windows (for example, an open flyout).
+    /// One of PixelNotch's own windows (for example, an open flyout).
     Ours,
     /// A recognised Windows shell panel (Start, Search, Quick Settings, Action Center).
     ShellPanel,
@@ -362,7 +362,7 @@ pub fn toggle_desktop() -> bool {
 }
 
 /// Executes a `Dispatch` plan for a dock click. `run_desktop` lets the caller
-/// step PixelPerch's proxy `Shell_TrayWnd` aside so `ToggleDesktop` talks to
+/// step PixelNotch's proxy `Shell_TrayWnd` aside so `ToggleDesktop` talks to
 /// Explorer directly.
 pub fn execute(dispatch: Dispatch, handoff: &mut FocusHandoff, at: (i32, i32), run_desktop: impl FnOnce() -> bool) {
     match dispatch {

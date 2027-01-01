@@ -1,6 +1,6 @@
 # Code of conduct
 
-PixelPerch is made by people in their own time, for people all over the world.
+PixelNotch is made by people in their own time, for people all over the world.
 Everyone is welcome here, whatever their experience, language, background or
 identity.
 
@@ -9,7 +9,7 @@ identity.
 - Be kind, patient and helpful, especially with people who are new.
 - Assume good intent. Many people here write in their second language.
 - Talk about the work, not the person. Disagreeing is fine; being rude is not.
-- Accept that the maintainer decides what goes into PixelPerch, and that "not
+- Accept that the maintainer decides what goes into PixelNotch, and that "not
   now" or "not for this app" is an answer too.
 
 ## Not accepted

@@ -77,7 +77,7 @@ mod tests {
 
     #[test]
     fn only_the_config_itself_counts_as_changed() {
-        let dir = std::env::temp_dir().join(format!("pixelperch-watch-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pixelnotch-watch-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("config.toml");
         let mut seen = Seen::new(file.clone());

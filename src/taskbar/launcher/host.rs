@@ -38,8 +38,8 @@ const DARKER: f32 = 0.6;
 /// Which of ours a button or key opens, if the settings say so.
 pub fn ours(cfg: &TaskbarCfg, ui: ShellUi) -> Option<What> {
     match ui {
-        ShellUi::Start if cfg.start_opens == Opens::PixelPerch => Some(What::Start),
-        ShellUi::Search if cfg.search_opens == Opens::PixelPerch => Some(What::Search),
+        ShellUi::Start if cfg.start_opens == Opens::PixelNotch => Some(What::Start),
+        ShellUi::Search if cfg.search_opens == Opens::PixelNotch => Some(What::Search),
         _ => None,
     }
 }
@@ -437,7 +437,7 @@ mod tests {
         let t = TaskbarCfg::default();
         assert_eq!(ours(&t, ShellUi::Start), None);
         assert_eq!(ours(&t, ShellUi::Search), None);
-        let t = TaskbarCfg { start_opens: Opens::PixelPerch, search_opens: Opens::PixelPerch, ..t };
+        let t = TaskbarCfg { start_opens: Opens::PixelNotch, search_opens: Opens::PixelNotch, ..t };
         assert_eq!(ours(&t, ShellUi::Start), Some(What::Start));
         assert_eq!(ours(&t, ShellUi::Search), Some(What::Search));
         assert_eq!(ours(&t, ShellUi::QuickLinks), None, "a right click keeps Windows' menu");

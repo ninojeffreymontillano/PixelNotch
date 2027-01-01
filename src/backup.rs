@@ -34,7 +34,7 @@ use crate::{kept, log};
 const FORMAT: u32 = 1;
 /// Far more than 100 notes and 300 tasks need: no backup is larger.
 const MOST_BYTES: u64 = 20 * 1024 * 1024;
-const ABOUT: &str = "A PixelPerch backup. Anyone who has this file can read the notes, tasks and reminders in it.";
+const ABOUT: &str = "A PixelNotch backup. Anyone who has this file can read the notes, tasks and reminders in it.";
 
 const SETTINGS: &str = "config.toml";
 const NOTES: &str = "notes.json";
@@ -303,7 +303,7 @@ pub fn choose() {
                 keep_chosen(Some(b));
                 State::Ready
             }
-            None => State::Trouble(k!("This is no PixelPerch backup, or it is damaged.")),
+            None => State::Trouble(k!("This is no PixelNotch backup, or it is damaged.")),
         }
     });
 }
@@ -349,11 +349,11 @@ fn pick(save: bool) -> Option<PathBuf> {
             let which = if save { &FileSaveDialog } else { &FileOpenDialog };
             let dialog: IFileDialog = CoCreateInstance(which, None, CLSCTX_INPROC_SERVER)?;
             dialog.SetOptions(dialog.GetOptions()? | FOS_FORCEFILESYSTEM)?;
-            dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("PixelPerch"), pszSpec: w!("*.pixelperch") }])?;
-            dialog.SetDefaultExtension(w!("pixelperch"))?;
+            dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("PixelNotch"), pszSpec: w!("*.pixelnotch") }])?;
+            dialog.SetDefaultExtension(w!("pixelnotch"))?;
             if save {
                 let t = windows::Win32::System::SystemInformation::GetLocalTime();
-                dialog.SetFileName(&HSTRING::from(format!("PixelPerch {:04}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)))?;
+                dialog.SetFileName(&HSTRING::from(format!("PixelNotch {:04}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)))?;
             }
             // Fails too when it is closed without a choice.
             dialog.Show(None)?;
@@ -371,7 +371,7 @@ mod tests {
     use super::*;
 
     fn folder(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("pixelperch-backup-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("pixelnotch-backup-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d

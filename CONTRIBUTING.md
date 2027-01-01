@@ -1,4 +1,4 @@
-# Contributing to PixelPerch
+# Contributing to PixelNotch
 
 Thanks for wanting to help! Bug reports, ideas, translations and code are all
 welcome.
@@ -6,7 +6,7 @@ welcome.
 ## Before you start
 
 - **Found a bug?** [Open an issue](https://github.com/Rover1218/PixelPerch/issues/new/choose)
-  with what you did, what happened, and your PixelPerch and Windows versions.
+  with what you did, what happened, and your PixelNotch and Windows versions.
 - **Have an idea or a question?** Start a
   [discussion](https://github.com/Rover1218/PixelPerch/discussions) first, or ask
   on [Discord](https://discord.gg/HwNubv9J5U).
@@ -15,7 +15,7 @@ welcome.
   translated and tested with each version. There is no plugin system either.
   Fixes and improvements to what is there are always welcome.
 - **Want to change something big?** Open an issue or a discussion before you
-  write the code, so we can agree on the idea first. PixelPerch tries to stay
+  write the code, so we can agree on the idea first. PixelNotch tries to stay
   small and fast, and features that break whenever Windows updates are
   unlikely to be taken.
 - **Found a security problem?** Don't open an issue; see [SECURITY.md](SECURITY.md).
@@ -27,12 +27,12 @@ tools.
 
 ```powershell
 git clone https://github.com/Rover1218/PixelPerch
-cd PixelPerch
+cd PixelNotch
 cargo test
 cargo build --release
 ```
 
-`target\release\pixelperch.exe` is the app. How the code is put together is in
+`target\release\pixelnotch.exe` is the app. How the code is put together is in
 [CLAUDE.md](CLAUDE.md), written for people as well as for coding agents.
 
 ## Making a change
@@ -53,7 +53,7 @@ cargo build --release
 
 ## Translations
 
-The words PixelPerch shows are in `src\i18n\lang`, one file per language. Each
+The words PixelNotch shows are in `src\i18n\lang`, one file per language. Each
 line is the English text, a Tab, and the translation. Whenever you add or change
 English text in the code, add a line to every language file, then update the
 list of texts:
@@ -63,11 +63,11 @@ $env:NP_WRITE_KEYS = "1"; cargo test keys_txt
 ```
 
 To fix a translation, change the text after the Tab. If you speak a language
-PixelPerch doesn't have yet, open an issue and we'll work it out together.
+PixelNotch doesn't have yet, open an issue and we'll work it out together.
 
 ## Who decides
 
-[GOVERNANCE.md](GOVERNANCE.md) says who decides what goes into PixelPerch, and how.
+[GOVERNANCE.md](GOVERNANCE.md) says who decides what goes into PixelNotch, and how.
 
 ## Code of conduct
 

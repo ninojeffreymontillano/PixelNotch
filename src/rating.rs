@@ -1,4 +1,4 @@
-//! Asks once whether the person likes PixelPerch, after the island has been
+//! Asks once whether the person likes PixelNotch, after the island has been
 //! opened on seven different days: the copy from the Microsoft Store for a
 //! rating there, the one from GitHub for a star. Whatever the answer is, it
 //! never asks again.
@@ -12,7 +12,7 @@ use crate::kept;
 use crate::log;
 use crate::store::STORE;
 
-/// Where a click on the question goes: PixelPerch's own rating window in the
+/// Where a click on the question goes: PixelNotch's own rating window in the
 /// Store app, or its page on GitHub, which has the star.
 pub const PAGE: &str = if STORE { "ms-windows-store://review/?ProductId=9P2959VB9726" } else { "https://github.com/Rover1218/PixelPerch" };
 /// Days with the island opened before it asks.
@@ -94,7 +94,7 @@ mod tests {
 
     #[test]
     fn it_does_not_ask_when_that_cannot_be_written_down() {
-        let nowhere = std::env::temp_dir().join("pixelperch-no-such-folder").join("rating.json");
+        let nowhere = std::env::temp_dir().join("pixelnotch-no-such-folder").join("rating.json");
         let mut r = Rating::at(nowhere);
         assert!((100..140).all(|d| !r.used_on(d)));
     }

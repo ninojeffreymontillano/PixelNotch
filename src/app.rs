@@ -667,6 +667,8 @@ impl App {
         let tray = Tray::add(hwnd, tray_visible(&cfg));
         let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
+        crate::calendar::widget::sync(cfg.calendar.desktop_widget, cfg.calendar.widget_x, cfg.calendar.widget_y);
+        crate::calendar::date_widget::sync(cfg.calendar.desktop_date_widget, cfg.calendar.date_format, cfg.calendar.date_widget_x, cfg.calendar.date_widget_y);
         crate::music::session::set_player(&cfg.music.player);
         crate::screentime::watch::set_keep(cfg.screentime.keep.days());
         let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
@@ -766,7 +768,7 @@ impl App {
             app.tx.send(AppEvent::ConfigChanged);
         }
         match update::finish() {
-            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is PixelPerch {}", &[&env!("CARGO_PKG_VERSION")])),
+            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is PixelNotch {}", &[&env!("CARGO_PKG_VERSION")])),
             Some(Finished::Not) => app.push_popup(PopupKind::Error(tr("The update couldn't be put in place. Nothing has changed.").into())),
             None => {}
         }
@@ -775,7 +777,7 @@ impl App {
 
     /// Listens for Caps Lock only while its popup can show.
     fn update_caps_lock(&mut self) {
-        let takes_keys = taskbar::enabled() || self.cfg.current.general.alt_tab == crate::config::Opens::PixelPerch;
+        let takes_keys = taskbar::enabled() || self.cfg.current.general.alt_tab == crate::config::Opens::PixelNotch;
         let ours_in_front = takes_keys && taskbar::winwatch::foreground().is_some_and(taskbar::winwatch::is_this_program);
         let want = listens_for_caps(self.cfg.current.popups.caps_lock, self.size, ours_in_front);
         if want == self.caps_registered {
@@ -2074,6 +2076,8 @@ impl App {
         }
         self.set_island_theme();
         crate::calendar::feeds::set_notes(self.cfg.current.calendar.notes);
+        crate::calendar::widget::sync(self.cfg.current.calendar.desktop_widget, self.cfg.current.calendar.widget_x, self.cfg.current.calendar.widget_y);
+        crate::calendar::date_widget::sync(self.cfg.current.calendar.desktop_date_widget, self.cfg.current.calendar.date_format, self.cfg.current.calendar.date_widget_x, self.cfg.current.calendar.date_widget_y);
         crate::music::session::set_player(&self.cfg.current.music.player);
         crate::screentime::watch::set_keep(self.cfg.current.screentime.keep.days());
         self.tray.set_visible(tray_visible(&self.cfg.current));
@@ -2314,8 +2318,8 @@ impl App {
             TrayCommand::Restart => self.restart(),
             TrayCommand::Quit => self.quit(),
             TrayCommand::Update => self.install_update(),
-            TrayCommand::ShowWindowsTaskbar | TrayCommand::UsePixelPerchTaskbar => {
-                let enabled = cmd == TrayCommand::UsePixelPerchTaskbar;
+            TrayCommand::ShowWindowsTaskbar | TrayCommand::UsePixelNotchTaskbar => {
+                let enabled = cmd == TrayCommand::UsePixelNotchTaskbar;
                 let value = if enabled { "true" } else { "false" };
                 let saved = if self.cfg.current.taskbar.preview {
                     crate::settings::edit::save_keys("taskbar", &[("preview", "false"), ("enabled", value)])
@@ -3143,7 +3147,7 @@ fn choose_monitor(cfg: &Config) -> Option<MonitorInfo> {
 fn open_settings_file() {
     let path = config::config_path();
     if !path.exists() {
-        let _ = std::fs::write(&path, "# PixelPerch settings. Empty = all defaults. See README for every option.\n");
+        let _ = std::fs::write(&path, "# PixelNotch settings. Empty = all defaults. See README for every option.\n");
     }
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(path.as_os_str()), None, None, SW_SHOWNORMAL);

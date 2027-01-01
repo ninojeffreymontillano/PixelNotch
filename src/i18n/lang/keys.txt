@@ -152,7 +152,7 @@ Disconnected
 Disk Management
 Display
 Do not disturb
-Do you like PixelPerch?
+Do you like PixelNotch?
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
@@ -262,7 +262,7 @@ It couldn't be saved
 It couldn't be started: {}
 It is in the AI tab already.
 It is in {}
-It opens PixelPerch's Start, and Win+S its Search, where chosen above
+It opens PixelNotch's Start, and Win+S its Search, where chosen above
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep
@@ -391,7 +391,7 @@ Not converted
 Not converted: {}
 Not converted: {} and {} more
 Not read yet
-Not saved. PixelPerch can't write to its folder: {}
+Not saved. PixelNotch can't write to its folder: {}
 Not saved. There is a mistake in config.toml.
 Not set up
 Not supported on this Windows build
@@ -430,13 +430,13 @@ On the left, under “Settings for my calendars”, pick a calendar.
 One moment
 Only icons on the buttons
 Only open apps
-Only read: PixelPerch never changes your calendar.
+Only read: PixelNotch never changes your calendar.
 Only that screen's
 Opacity
 Open
 Open Google Calendar's settings with the button below.
 Open Outlook's shared calendar settings with the button below.
-Open PixelPerch when you sign in
+Open PixelNotch when you sign in
 Open Todoist's integration settings with the button below.
 Open after hovering
 Open config file
@@ -471,19 +471,19 @@ Pin to Start
 Pin to taskbar
 Pinned
 Pinned items are always kept
-PixelPerch Settings
-PixelPerch Setup
-PixelPerch is removed
-PixelPerch is running
-PixelPerch is still in use: {}
-PixelPerch is still running and couldn't be closed: {}
-PixelPerch isn't in that folder any more
-PixelPerch needs Windows 11, or Windows 10 version 2004 or later.
-PixelPerch's controls on the island, or Windows' quick settings
-PixelPerch's own dock
-PixelPerch's own has live windows gliding past, the chosen one large
-PixelPerch's own has your pins, all apps, your account and power
-PixelPerch's own keeps its history apart from the island's
+PixelNotch Settings
+PixelNotch Setup
+PixelNotch is removed
+PixelNotch is running
+PixelNotch is still in use: {}
+PixelNotch is still running and couldn't be closed: {}
+PixelNotch isn't in that folder any more
+PixelNotch needs Windows 11, or Windows 10 version 2004 or later.
+PixelNotch's controls on the island, or Windows' quick settings
+PixelNotch's own dock
+PixelNotch's own has live windows gliding past, the chosen one large
+PixelNotch's own has your pins, all apps, your account and power
+PixelNotch's own keeps its history apart from the island's
 Player doesn't report progress
 Player to follow
 Point at the closed island, or click it
@@ -515,8 +515,8 @@ Recycle Bin
 Reminder
 Remote Desktop
 Remove
-Remove PixelPerch
-Remove PixelPerch from this PC?
+Remove PixelNotch
+Remove PixelNotch from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
@@ -603,7 +603,7 @@ Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
 Sunset
-Support PixelPerch
+Support PixelNotch
 Synced lyrics
 System properties
 Tabs
@@ -667,8 +667,8 @@ This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
 This file isn't whole ({} names)
-This is PixelPerch {}
-This is no PixelPerch backup, or it is damaged.
+This is PixelNotch {}
+This is no PixelNotch backup, or it is damaged.
 This is the newest
 This needs Microsoft Office or LibreOffice
 This replaces your settings, notes, tasks and reminders.
@@ -694,7 +694,7 @@ Try another word, or another tab
 Turn auto-hide off
 Turn auto-hide on
 Turn off an app's banners in Windows to see it only here
-Turn on PixelPerch's taskbar to choose them here.
+Turn on PixelNotch's taskbar to choose them here.
 Turn on location for desktop apps to see networks
 Turn on the color filter shortcut in Settings once
 Type your town to see it here
@@ -714,7 +714,7 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
-Use PixelPerch's taskbar
+Use PixelNotch's taskbar
 VPN
 Version {}
 View account
@@ -741,7 +741,7 @@ Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
-Where PixelPerch goes
+Where PixelNotch goes
 Where things are kept, and the version
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English
 Which assistants the AI tab shows
@@ -759,7 +759,7 @@ Windows Security
 Windows Update
 Windows accent colour
 Windows asks for your permission once
-Windows asks once; PixelPerch then restarts
+Windows asks once; PixelNotch then restarts
 Windows behind don't show through; music colours still do
 Windows blue
 Windows can't read that picture
@@ -838,3 +838,6 @@ under 1 min
 {}d
 {}h
 {}m
+Desktop calendar
+A movable calendar window on the desktop
+Desktop date`r`nA movable date window on the desktop`r`nDate format`r`nFormat used by the desktop date widget`r`nFull date`r`nMonth, day and year`r`nShort numeric date`r`nISO date`r`nWeekday only
