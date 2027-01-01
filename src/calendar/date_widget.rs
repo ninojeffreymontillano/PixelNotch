@@ -2,20 +2,21 @@
 
 use std::sync::Mutex;
 
-use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect, GetClientRect,
-    InvalidateRect, PAINTSTRUCT, DT_CENTER, DT_SINGLELINE, DT_VCENTER,
+    BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
+    InvalidateRect, PAINTSTRUCT, DT_SINGLELINE, DT_VCENTER,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, KillTimer, RegisterClassExW, SetTimer,
-    SetWindowLongPtrW, ShowWindow, GWLP_USERDATA, IDC_ARROW, LoadCursorW, SW_SHOW,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, GetWindowLongPtrW,
+    KillTimer, RegisterClassExW, SetTimer, SetWindowLongPtrW, ShowWindow,
+    GWLP_USERDATA, IDC_ARROW, LoadCursorW, SW_SHOW,
     WM_CREATE, WM_DESTROY, WM_ERASEBKGND, WM_EXITSIZEMOVE, WM_LBUTTONDOWN,
     WM_NCHITTEST, WM_PAINT, WM_TIMER, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
     WS_POPUP, WS_VISIBLE, HTCAPTION,
 };
-use windows::core::{w, HSTRING, PCWSTR};
+use windows::core::{w, PCWSTR};
 
 use super::dates::Day;
 use crate::config::DateFormat;
@@ -28,7 +29,7 @@ const H: i32 = 130;
 static DATE_WIDGET: Mutex<Option<Widget>> = Mutex::new(None);
 
 pub struct Widget {
-    hwnd: HWND,
+    hwnd: isize,
     format: DateFormat,
 }
 
@@ -40,7 +41,7 @@ fn fill(hdc: windows::Win32::Graphics::Gdi::HDC, r: RECT, color: COLORREF) {
     unsafe {
         let brush = CreateSolidBrush(color);
         let _ = FillRect(hdc, &r, brush);
-        let _ = DeleteObject(brush);
+        let _ = DeleteObject(brush.into());
     }
 }
 
@@ -59,11 +60,10 @@ fn draw_text(hdc: windows::Win32::Graphics::Gdi::HDC, r: RECT, value: &str, size
         );
         let old = windows::Win32::Graphics::Gdi::SelectObject(hdc, font.into());
         let mut r = r;
-        let text = HSTRING::from(value);
-        let mut chars = text.as_wide().to_vec();
+        let mut chars = value.encode_utf16().collect::<Vec<u16>>();
         let _ = DrawTextW(hdc, &mut chars, &mut r, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
         let _ = windows::Win32::Graphics::Gdi::SelectObject(hdc, old);
-        let _ = DeleteObject(font);
+        let _ = DeleteObject(font.into());
     }
 }
 
@@ -107,9 +107,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let _ = SetTimer(Some(hwnd), 1, 60_000, None);
             LRESULT(0)
         }
-        WM_NCHITTEST => LRESULT(HTCAPTION.0),
+        WM_NCHITTEST => LRESULT(HTCAPTION.0 as isize),
         WM_TIMER => {
-            let _ = InvalidateRect(hwnd, None, true);
+            let _ = InvalidateRect(Some(hwnd), None, true);
             LRESULT(0)
         }
         WM_EXITSIZEMOVE => {
@@ -141,12 +141,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 
 fn register() {
     unsafe {
-        let instance = GetModuleHandleW(None).unwrap_or(HINSTANCE::default());
+        let instance = GetModuleHandleW(None).unwrap_or_default();
         let cursor = LoadCursorW(None, IDC_ARROW).unwrap_or_default();
         let wc = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wndproc),
-            hInstance: instance,
+            hInstance: instance.into(),
             hCursor: cursor,
             lpszClassName: CLASS,
             ..Default::default()
@@ -161,19 +161,19 @@ pub fn sync(enabled: bool, format: DateFormat, x: i32, y: i32) {
     if enabled {
         if let Some(widget) = guard.as_mut() {
             if widget.format != format {
-                let ptr = GetWindowLongPtrW(widget.hwnd, GWLP_USERDATA) as *mut DateFormat;
+                let ptr = GetWindowLongPtrW(HWND(widget.hwnd as *mut _), GWLP_USERDATA) as *mut DateFormat;
                 if !ptr.is_null() {
                     unsafe { *ptr = format; }
                 }
                 widget.format = format;
-                let _ = unsafe { InvalidateRect(widget.hwnd, None, true) };
+                let _ = unsafe { InvalidateRect(Some(HWND(widget.hwnd as *mut _)), None, true) };
             }
             return;
         }
 
         register();
         unsafe {
-            let instance = GetModuleHandleW(None).unwrap_or(HINSTANCE::default());
+            let instance = GetModuleHandleW(None).unwrap_or_default();
             let hwnd = match CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 CLASS,
@@ -185,7 +185,7 @@ pub fn sync(enabled: bool, format: DateFormat, x: i32, y: i32) {
                 H,
                 None,
                 None,
-                Some(instance),
+                Some(instance.into()),
                 None,
             ) {
                 Ok(h) => h,
@@ -197,9 +197,9 @@ pub fn sync(enabled: bool, format: DateFormat, x: i32, y: i32) {
                 *ptr = format;
             }
             let _ = ShowWindow(hwnd, SW_SHOW);
-            *guard = Some(Widget { hwnd, format });
+            *guard = Some(Widget { hwnd: hwnd.0 as isize, format });
         }
     } else if let Some(widget) = guard.take() {
-        unsafe { let _ = DestroyWindow(widget.hwnd); }
+        unsafe { let _ = DestroyWindow(HWND(widget.hwnd as *mut _)); }
     }
 }

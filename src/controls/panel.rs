@@ -645,6 +645,7 @@ impl ControlsPanel {
                 let label = tr("Brightness");
                 let name = screen_name(screen);
                 let (row, title) = heading_label(r, ico, theme.text);
+                let t = TextStyle { size: 11.5, color: theme.text, ..TextStyle::default() };
                 let (label_rect, chip) = screen_heading(r, row, p.text_width(label, &title), p.text_width(&name, &t));
                 p.text(label, label_rect, &title);
                 p.round_rect(chip, SCREEN_CHIP_H / 2.0, fade(theme.text, 0x10));

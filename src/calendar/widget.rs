@@ -2,19 +2,20 @@
 
 use std::sync::Mutex;
 
-use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect, GetClientRect,
-    InvalidateRect, PAINTSTRUCT, DT_CENTER, DT_SINGLELINE, DT_VCENTER,
+    BeginPaint, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
+    InvalidateRect, PAINTSTRUCT, DT_SINGLELINE, DT_VCENTER,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, GetCursorPos, HTCAPTION, HTCLIENT, IDC_ARROW, LoadCursorW,
-    RegisterClassExW, ScreenToClient, SetWindowLongPtrW, ShowWindow, GWLP_USERDATA, SW_SHOW, WM_CREATE, WM_DESTROY,
-    WM_ERASEBKGND, WM_EXITSIZEMOVE, WM_LBUTTONDOWN, WM_NCHITTEST, WM_PAINT, WNDCLASSEXW, WS_EX_NOACTIVATE,
-    WS_EX_TOOLWINDOW, WS_POPUP, WS_VISIBLE,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, GetCursorPos, GetWindowLongPtrW,
+    HTCAPTION, HTCLIENT, IDC_ARROW, LoadCursorW, RegisterClassExW, ScreenToClient,
+    SetWindowLongPtrW, ShowWindow, GWLP_USERDATA, SW_SHOW, WM_CREATE, WM_DESTROY,
+    WM_ERASEBKGND, WM_EXITSIZEMOVE, WM_LBUTTONDOWN, WM_NCHITTEST, WM_PAINT,
+    WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP, WS_VISIBLE,
 };
-use windows::core::{w, HSTRING, PCWSTR};
+use windows::core::{w, PCWSTR};
 
 use super::dates::{Day, Month, week_start};
 use super::remind::Reminders;
@@ -29,7 +30,7 @@ const TITLE_H: i32 = 44;
 static WIDGET: Mutex<Option<Widget>> = Mutex::new(None);
 
 pub struct Widget {
-    hwnd: HWND,
+    hwnd: isize,
 }
 
 #[derive(Default)]
@@ -50,7 +51,7 @@ fn fill(hdc: windows::Win32::Graphics::Gdi::HDC, r: RECT, color: COLORREF) {
     unsafe {
         let brush = CreateSolidBrush(color);
         let _ = FillRect(hdc, &r, brush);
-        let _ = DeleteObject(brush);
+        let _ = DeleteObject(brush.into());
     }
 }
 
@@ -76,11 +77,10 @@ fn text(hdc: windows::Win32::Graphics::Gdi::HDC, r: RECT, value: &str, color: CO
         );
         let old = windows::Win32::Graphics::Gdi::SelectObject(hdc, font.into());
         let mut r = r;
-        let text = HSTRING::from(value);
-        let mut chars = text.as_wide().to_vec();
+        let mut chars = value.encode_utf16().collect::<Vec<u16>>();
         let _ = DrawTextW(hdc, &mut chars, &mut r, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
         let _ = windows::Win32::Graphics::Gdi::SelectObject(hdc, old);
-        let _ = DeleteObject(font);
+        let _ = DeleteObject(font.into());
     }
 }
 
@@ -132,18 +132,19 @@ fn paint(hwnd: HWND) {
             } else if d == picked {
                 let brush = CreateSolidBrush(rgb(0x4A, 0x4E, 0x5A));
                 let _ = FillRect(hdc, &r, brush);
-                let _ = DeleteObject(brush);
+                let _ = DeleteObject(brush.into());
             }
 
             let muted = d.month != month.month;
-            text(hdc, r, &d.day.to_string(), if d == today { rgb(0xFF, 0xFF, 0xFF) } else if muted { rgb(0x686D78) } else { rgb(0xE4, 0xE6, 0xEB) }, -14);
+            text(hdc, r, &d.day.to_string(), if d == today { rgb(0xFF, 0xFF, 0xFF) } else if muted { rgb(0x68, 0x6D, 0x78) } else { rgb(0xE4, 0xE6, 0xEB) }, -14);
 
             if !reminders.on(d).is_empty() {
                 let cx = x + cell_w - 9;
                 let cy = y + cell_h - 9;
                 let dot = CreateSolidBrush(rgb(0xF6, 0xC4, 0x4D));
-                let _ = FillRect(hdc, rect(cx - 2, cy - 2, 5, 5), dot);
-                let _ = DeleteObject(dot);
+                let dot_rect = rect(cx - 2, cy - 2, 5, 5);
+                let _ = FillRect(hdc, &dot_rect, dot);
+                let _ = DeleteObject(dot.into());
             }
         }
 
@@ -166,17 +167,17 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let _ = ScreenToClient(hwnd, &mut client);
             if client.y < TITLE_H {
                 if client.x >= 8 && client.x < 44 {
-                    return LRESULT(HTCLIENT.0);
+                    return LRESULT(HTCLIENT.0 as isize);
                 }
                 if client.x >= (W - 80) && client.x < (W - 44) {
-                    return LRESULT(HTCLIENT.0);
+                    return LRESULT(HTCLIENT.0 as isize);
                 }
                 if client.x >= (W - 44) && client.x < W {
-                    return LRESULT(HTCLIENT.0);
+                    return LRESULT(HTCLIENT.0 as isize);
                 }
-                return LRESULT(HTCAPTION.0);
+                return LRESULT(HTCAPTION.0 as isize);
             }
-            LRESULT(HTCLIENT.0)
+            LRESULT(HTCLIENT.0 as isize)
         }
         WM_LBUTTONDOWN => {
             let mut point = POINT { x: (lp.0 & 0xffff) as i16 as i32, y: ((lp.0 >> 16) & 0xffff) as i16 as i32 };
@@ -187,15 +188,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             if point.y < TITLE_H {
                 if point.x >= 8 && point.x < 44 {
                     if let Some(month) = state.month { state.month = Some(month.moved(-1)); }
-                    InvalidateRect(hwnd, None, true);
+                    InvalidateRect(Some(hwnd), None, true);
                 } else if point.x >= W - 44 && point.x < W - 8 {
                     if let Some(month) = state.month { state.month = Some(month.moved(1)); }
-                    InvalidateRect(hwnd, None, true);
+                    InvalidateRect(Some(hwnd), None, true);
                 } else if point.x >= W - 80 && point.x < W - 44 {
                     let _ = save_keys("calendar", &[("desktop_widget", "false")]);
                     if let Ok(mut guard) = WIDGET.lock() {
                         if let Some(widget) = guard.take() {
-                            let _ = DestroyWindow(widget.hwnd);
+                            let _ = DestroyWindow(HWND(widget.hwnd as *mut _));
                         }
                     }
                 }
@@ -215,7 +216,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 if let Some(month) = state.month {
                     let grid = month.grid(week_start());
                     state.picked = Some(grid[row * 7 + col]);
-                    InvalidateRect(hwnd, None, true);
+                    InvalidateRect(Some(hwnd), None, true);
                 }
             }
             LRESULT(0)
@@ -244,12 +245,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 
 fn register() {
     unsafe {
-        let instance = GetModuleHandleW(None).unwrap_or(HINSTANCE::default());
+        let instance = GetModuleHandleW(None).unwrap_or_default();
         let cursor = LoadCursorW(None, IDC_ARROW).unwrap_or_default();
         let wc = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wndproc),
-            hInstance: instance,
+            hInstance: instance.into(),
             hCursor: cursor,
             lpszClassName: CLASS,
             ..Default::default()
@@ -267,7 +268,7 @@ pub fn sync(enabled: bool, x: i32, y: i32) {
         }
         register();
         unsafe {
-            let instance = GetModuleHandleW(None).unwrap_or(HINSTANCE::default());
+            let instance = GetModuleHandleW(None).unwrap_or_default();
             let hwnd = match CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 CLASS,
@@ -279,16 +280,16 @@ pub fn sync(enabled: bool, x: i32, y: i32) {
                 H,
                 None,
                 None,
-                Some(instance),
+                Some(instance.into()),
                 None,
             ) {
                 Ok(h) => h,
                 Err(_) => return,
             };
             let _ = ShowWindow(hwnd, SW_SHOW);
-            *guard = Some(Widget { hwnd });
+            *guard = Some(Widget { hwnd: hwnd.0 as isize });
         }
     } else if let Some(widget) = guard.take() {
-        unsafe { let _ = DestroyWindow(widget.hwnd); }
+        unsafe { let _ = DestroyWindow(HWND(widget.hwnd as *mut _)); }
     }
 }
