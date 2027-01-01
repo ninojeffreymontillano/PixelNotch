@@ -167,7 +167,7 @@ quick search
 ### Copyright
 
 ```text
-© 2026 Rover1218. MIT licence.
+© 2026 NJRM1019. MIT licence.
 ```
 
 ## Submission options

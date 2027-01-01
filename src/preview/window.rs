@@ -14,7 +14,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, Se
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_ID, GWLP_USERDATA,
     GetClientRect, GetCursorPos, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, IDC_ARROW, LoadCursorW,
-    MA_ACTIVATE, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SendMessageW, SWP_NOACTIVATE, SWP_SHOWWINDOW,
+    MA_NOACTIVATE, PostMessageW, RegisterClassExW, SendMessageW, SWP_NOACTIVATE, SWP_SHOWWINDOW,
     SetWindowLongPtrW, SetWindowPos, WM_CAPTURECHANGED, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
     WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WNDCLASSEXW, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
@@ -25,7 +25,7 @@ use super::Signal;
 use super::content::{Body, Item, Loaded};
 use super::handler::Shown;
 use crate::config::{Rgba, Theme};
-use crate::events::{WM_APP_DROPPED_PREVIEW, WM_APP_PREVIEW};
+use crate::events::WM_APP_PREVIEW;
 use crate::layout::RectF;
 use crate::log;
 use crate::monitors::{self, MonitorInfo};
@@ -216,8 +216,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 LRESULT(0)
             }
             WM_MOUSEACTIVATE => {
-                let dropped = GetWindowLongPtrW(hwnd, GWLP_ID) as u32 == WM_APP_DROPPED_PREVIEW;
-                LRESULT(if dropped { MA_ACTIVATE as isize } else { MA_NOACTIVATE as isize })
+                LRESULT(MA_NOACTIVATE as isize)
             }
             WM_NCHITTEST => {
                 let mut rect = RECT::default();
@@ -349,16 +348,15 @@ pub struct PreviewWindow {
 }
 
 impl PreviewWindow {
-    pub fn open(file: Loaded, explorer: HWND, island: HWND, dropped: bool, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<PreviewWindow> {
+    pub fn open(file: Loaded, explorer: HWND, island: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<PreviewWindow> {
         register_class();
-        let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP;
-        let ex = if dropped { ex } else { ex | WS_EX_NOACTIVATE };
+        let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
         let hwnd =
             unsafe { CreateWindowExW(ex, CLASS, w!("PixelNotch preview"), WS_POPUP, 0, 0, 16, 16, None, None, Some(GetModuleHandleW(None)?.into()), None)? };
         let on = BOOL(1);
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, island.0 as isize);
-            SetWindowLongPtrW(hwnd, GWLP_ID, if dropped { WM_APP_DROPPED_PREVIEW as isize } else { WM_APP_PREVIEW as isize });
+            SetWindowLongPtrW(hwnd, GWLP_ID, WM_APP_PREVIEW as isize);
             let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, (&on as *const BOOL).cast(), size_of::<BOOL>() as u32);
         }
         let visual = IslandVisual::new(dev, hwnd).inspect_err(|_| unsafe {

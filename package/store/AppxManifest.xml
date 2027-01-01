@@ -12,7 +12,7 @@
   <Identity Name="Rover1218.PixelPerch" Publisher="CN=7250FB68-F830-40CB-B3F9-E19EFE42CAA3" Version="0.0.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>PixelNotch</DisplayName>
-    <PublisherDisplayName>Rover1218</PublisherDisplayName>
+    <PublisherDisplayName>NJRM1019</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>

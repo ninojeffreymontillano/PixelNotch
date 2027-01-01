@@ -266,7 +266,7 @@ impl Preview {
         let back = !self.trail.is_empty();
         let shown = match &mut self.window {
             Some(w) => w.show(*file, back, explorer, dev, &self.text, theme),
-            None => PreviewWindow::open(*file, explorer, self.tx.hwnd(), false, dev, &self.text, theme).map(|w| self.window = Some(w)),
+            None => PreviewWindow::open(*file, explorer, self.tx.hwnd(), dev, &self.text, theme).map(|w| self.window = Some(w)),
         };
         match shown {
             Ok(()) => keys::set_open(true),

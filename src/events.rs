@@ -53,9 +53,6 @@ pub const WM_APP_LAUNCHER: u32 = WM_APP + 19;
 pub const WM_APP_SWITCH: u32 = WM_APP + 20;
 /// Another program's window came to the front, or one of ours did.
 pub const WM_APP_FRONT: u32 = WM_APP + 21;
-/// For a text file dropped on the notch: a `preview::Signal` in wParam.
-pub const WM_APP_DROPPED_PREVIEW: u32 = WM_APP + 22;
-
 #[derive(Debug)]
 pub enum AppEvent {
     ConfigChanged,
@@ -123,8 +120,6 @@ pub enum AppEvent {
     CloseDockSearch,
     /// A file was loaded for the preview.
     Preview(crate::preview::News),
-    /// A text file was dropped on the notch to open in its preview window.
-    PreviewDropped(String),
     /// For the Tools tab.
     Tool(crate::tools::News),
     Shelf(crate::shelf::News),
