@@ -11,6 +11,9 @@ jobs:
   installer:
     name: Build Windows installer
     runs-on: windows-latest
+    env:
+      WINDOWS_SIGNING_CERTIFICATE: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
+      WINDOWS_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -34,11 +37,35 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Building the installer failed' }
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item target\x86_64-pc-windows-msvc\release\pixelnotch.exe dist\PixelNotch-Setup.exe
+          (Get-FileHash dist\PixelNotch-Setup.exe -Algorithm SHA256).Hash.ToLower() |
+            Set-Content dist\PixelNotch-Setup.exe.sha256
 
-      - name: Upload installer
+      - name: Sign installer when a certificate is configured
+        if: ${{ env.WINDOWS_SIGNING_CERTIFICATE != '' && env.WINDOWS_SIGNING_PASSWORD != '' }}
+        shell: pwsh
+        run: |
+          .\scripts\sign-executable.ps1 `
+            -File dist\PixelNotch-Setup.exe `
+            -CertificateBase64 $env:WINDOWS_SIGNING_CERTIFICATE `
+            -Password $env:WINDOWS_SIGNING_PASSWORD
+
+      - name: Warn when the installer is unsigned
+        if: ${{ env.WINDOWS_SIGNING_CERTIFICATE == '' || env.WINDOWS_SIGNING_PASSWORD == '' }}
+        shell: pwsh
+        run: |
+          Write-Warning 'WINDOWS_SIGNING_CERTIFICATE and WINDOWS_SIGNING_PASSWORD are not configured; the installer is unsigned.'
+          Write-Warning 'Configure a trusted code-signing PFX in GitHub Actions secrets to remove SmartScreen warnings.'
+
+      - name: Package installer for browser download
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist\PixelNotch-Setup.exe,dist\PixelNotch-Setup.exe.sha256 `
+            -DestinationPath dist\PixelNotch-Setup.zip -Force
+
+      - name: Upload installer package
         uses: actions/upload-artifact@v4
         with:
           name: PixelNotch-Setup
-          path: dist/PixelNotch-Setup.exe
+          path: dist/PixelNotch-Setup.zip
           if-no-files-found: error
           retention-days: 30
