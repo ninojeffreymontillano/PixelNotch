@@ -135,6 +135,33 @@ fn buttons(w: f32) -> [RectF; 3] {
     [RectF { x: open.x - BUTTON, ..close }, open, close]
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HeaderHit {
+    Fullscreen,
+    Open,
+    Close,
+    Back,
+    Drag,
+    Body,
+}
+
+fn header_hit(w: f32, x: f32, y: f32, back: bool) -> HeaderHit {
+    let [full, open, close] = buttons(w);
+    if close.contains(x, y) {
+        HeaderHit::Close
+    } else if full.contains(x, y) {
+        HeaderHit::Fullscreen
+    } else if open.contains(x, y) {
+        HeaderHit::Open
+    } else if back && back_button().contains(x, y) {
+        HeaderHit::Back
+    } else if y >= 0.0 && y < HEAD {
+        HeaderHit::Drag
+    } else {
+        HeaderHit::Body
+    }
+}
+
 fn register_class() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| unsafe {
@@ -158,6 +185,7 @@ thread_local! {
     /// click of its own.
     static TWICE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static DRAG: std::cell::Cell<Option<(HWND, POINT, RECT)>> = const { std::cell::Cell::new(None) };
+    static ACTION: std::cell::Cell<Option<HeaderHit>> = const { std::cell::Cell::new(None) };
 }
 
 /// Input goes to the island's window, which owns the preview's state.
@@ -174,6 +202,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         match msg {
             WM_CAPTURECHANGED => {
                 DRAG.set(None);
+                ACTION.set(None);
                 LRESULT(0)
             }
             WM_MOUSEACTIVATE => {
@@ -187,11 +216,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let point = POINT { x: (lp.0 & 0xFFFF) as i16 as i32, y: ((lp.0 >> 16) & 0xFFFF) as i16 as i32 };
                 let (x, y) = ((point.x - rect.left) as f32 / scale, (point.y - rect.top) as f32 / scale);
                 let width = (rect.right - rect.left) as f32 / scale;
-                let [full, open, close] = buttons(width);
-                if y >= 0.0 && y < HEAD && !full.contains(x, y) && !open.contains(x, y) && !close.contains(x, y) && !(back_button().contains(x, y)) {
-                    LRESULT(windows::Win32::UI::WindowsAndMessaging::HTCAPTION as isize)
-                } else {
-                    LRESULT(windows::Win32::UI::WindowsAndMessaging::HTCLIENT as isize)
+                match header_hit(width, x, y, false) {
+                    HeaderHit::Drag => LRESULT(windows::Win32::UI::WindowsAndMessaging::HTCAPTION as isize),
+                    _ => LRESULT(windows::Win32::UI::WindowsAndMessaging::HTCLIENT as isize),
                 }
             }
             WM_LBUTTONDOWN => {
@@ -202,16 +229,21 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let _ = GetClientRect(hwnd, &mut r);
                 let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
                 let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32 / scale, ((lp.0 >> 16) & 0xFFFF) as i16 as f32 / scale);
-                let [full, open, close] = buttons(r.right as f32 / scale);
-                let header = y >= 0.0 && y < HEAD;
-                let button = full.contains(x, y) || open.contains(x, y) || close.contains(x, y) || back_button().contains(x, y);
-                if header && !button {
+                let action = header_hit(r.right as f32 / scale, x, y, true);
+                ACTION.set(Some(action));
+                match action {
+                    HeaderHit::Close => say(Signal::Close, 0),
+                    HeaderHit::Fullscreen => say(Signal::Fullscreen, 0),
+                    HeaderHit::Open => say(Signal::Open, 0),
+                    HeaderHit::Drag => {
                     let mut cursor = POINT::default();
                     let mut window = RECT::default();
                     if GetCursorPos(&mut cursor).is_ok() && GetWindowRect(hwnd, &mut window).is_ok() {
                         DRAG.set(Some((hwnd, cursor, window)));
                         SetCapture(hwnd);
                     }
+                    }
+                    HeaderHit::Back | HeaderHit::Body => {}
                 }
                 LRESULT(0)
             }
@@ -252,21 +284,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     let _ = ReleaseCapture();
                 }
                 DRAG.set(None);
-                let mut r = Default::default();
-                let _ = GetClientRect(hwnd, &mut r);
-                let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
-                let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32 / scale, ((lp.0 >> 16) & 0xFFFF) as i16 as f32 / scale);
-                let [full, open, close] = buttons(r.right as f32 / scale);
                 if TWICE.take() {
                     // The button let go after a double click: that click was
                     // the double click's.
-                } else if close.contains(x, y) {
-                    say(Signal::Close, 0);
-                } else if full.contains(x, y) {
-                    say(Signal::Fullscreen, 0);
-                } else if open.contains(x, y) {
-                    say(Signal::Open, 0);
-                } else {
+                } else if matches!(ACTION.take(), Some(HeaderHit::Back | HeaderHit::Body)) {
                     say(Signal::Click, lp.0);
                 }
                 LRESULT(0)
@@ -699,6 +720,15 @@ mod tests {
         let [full, open, close] = buttons(424.0);
         assert!(full.x + full.w <= open.x && open.x + open.w <= close.x && close.x + close.w <= 424.0);
         assert!(full.y >= 0.0 && full.y + full.h <= HEAD);
+    }
+
+    #[test]
+    fn header_buttons_have_distinct_hit_targets() {
+        let [full, open, close] = buttons(424.0);
+        assert_eq!(header_hit(424.0, full.x + 1.0, full.y + 1.0, false), HeaderHit::Fullscreen);
+        assert_eq!(header_hit(424.0, open.x + 1.0, open.y + 1.0, false), HeaderHit::Open);
+        assert_eq!(header_hit(424.0, close.x + 1.0, close.y + 1.0, false), HeaderHit::Close);
+        assert_eq!(header_hit(424.0, 100.0, 20.0, false), HeaderHit::Drag);
     }
 
     #[test]

@@ -144,7 +144,7 @@ impl Preview {
                 let path = self.window.as_ref().map(|w| w.file().path.clone());
                 self.close();
                 if let Some(p) = path {
-                    crate::taskbar::pins::launch(&p);
+                    crate::app::open_preview_file(&p);
                 }
             }
             Signal::Wheel => {
@@ -157,7 +157,7 @@ impl Preview {
                 // The first click already went there; this opens it.
                 if let Some(p) = self.clicked.take() {
                     self.close();
-                    crate::taskbar::pins::launch(&p);
+                    crate::app::open_preview_file(&p);
                 }
             }
             Signal::Fullscreen => {

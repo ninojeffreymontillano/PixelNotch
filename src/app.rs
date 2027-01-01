@@ -73,6 +73,28 @@ use crate::tools::{
 use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test, is_typing_box};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabWheel, draw_tabs, draw_update, step_tab, tab_dot_rect};
+
+/// Opens a previewed file through Windows, with a direct fallback if the shell
+/// item route cannot resolve a file that is still being written or moved.
+pub fn open_preview_file(path: &str) -> bool {
+    if crate::taskbar::pins::launch(path) {
+        return true;
+    }
+    if path.chars().any(char::is_control) {
+        return false;
+    }
+    unsafe {
+        let result = ShellExecuteW(
+            None,
+            w!("open"),
+            &HSTRING::from(path),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        );
+        result.0 as usize > 32
+    }
+}
 use crate::ui::touch::{self, Lift, TouchDrag};
 use crate::update::{self, Finished, Status};
 use crate::window::hotkeys::{Hotkeys, JOBS, Job, Refused};
@@ -1359,9 +1381,7 @@ impl App {
             Signal::Close | Signal::Toggle => self.dropped_preview = None,
             Signal::Open => {
                 if let Some(window) = self.dropped_preview.take() {
-                    if !taskbar::pins::launch(&window.file().path) {
-                        log::debug("dropped text file couldn't be opened");
-                    }
+                    open_preview_file(&window.file().path);
                 }
             }
             Signal::Wheel => {
