@@ -153,6 +153,7 @@ fn paint(hwnd: HWND) {
 }
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    unsafe {
     match msg {
         WM_CREATE => {
             let today = Day::today();
@@ -183,7 +184,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             LRESULT(HTCLIENT as isize)
         }
         WM_LBUTTONDOWN => {
-            let mut point = POINT { x: (lp.0 & 0xffff) as i16 as i32, y: ((lp.0 >> 16) & 0xffff) as i16 as i32 };
+            let point = POINT { x: (lp.0 & 0xffff) as i16 as i32, y: ((lp.0 >> 16) & 0xffff) as i16 as i32 };
             let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut State;
             if ptr.is_null() { return LRESULT(0); }
             let state = &mut *ptr;
@@ -191,10 +192,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             if point.y < TITLE_H {
                 if point.x >= 8 && point.x < 44 {
                     if let Some(month) = state.month { state.month = Some(month.moved(-1)); }
-                    InvalidateRect(Some(hwnd), None, true);
+                    let _ = InvalidateRect(Some(hwnd), None, true);
                 } else if point.x >= W - 44 && point.x < W - 8 {
                     if let Some(month) = state.month { state.month = Some(month.moved(1)); }
-                    InvalidateRect(Some(hwnd), None, true);
+                    let _ = InvalidateRect(Some(hwnd), None, true);
                 } else if point.x >= W - 80 && point.x < W - 44 {
                     let _ = save_keys("calendar", &[("desktop_widget", "false")]);
                     if let Ok(mut guard) = WIDGET.lock() {
@@ -219,7 +220,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 if let Some(month) = state.month {
                     let grid = month.grid(week_start());
                     state.picked = Some(grid[row * 7 + col]);
-                    InvalidateRect(Some(hwnd), None, true);
+                    let _ = InvalidateRect(Some(hwnd), None, true);
                 }
             }
             LRESULT(0)
@@ -243,6 +244,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             LRESULT(0)
         }
         _ => DefWindowProcW(hwnd, msg, wp, lp),
+    }
     }
 }
 
