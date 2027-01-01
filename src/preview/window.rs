@@ -14,7 +14,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, Se
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_ID, GWLP_USERDATA,
     GetClientRect, GetCursorPos, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, IDC_ARROW, LoadCursorW,
-    MA_ACTIVATE, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SWP_NOACTIVATE, SWP_SHOWWINDOW,
+    MA_ACTIVATE, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SendMessageW, SWP_NOACTIVATE, SWP_SHOWWINDOW,
     SetWindowLongPtrW, SetWindowPos, WM_CAPTURECHANGED, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
     WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WNDCLASSEXW, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
@@ -197,7 +197,17 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 0 => WM_APP_PREVIEW,
                 message => message,
             };
-            let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
+            match s {
+                Signal::Wheel | Signal::Fullscreen | Signal::Open => {
+                    let _ = SendMessageW(island, message, Some(WPARAM(s as usize)), Some(LPARAM(l)));
+                }
+                Signal::Close | Signal::Toggle => {
+                    let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
+                }
+                _ => {
+                    let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
+                }
+            }
         };
         match msg {
             WM_CAPTURECHANGED => {
@@ -232,18 +242,19 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let action = header_hit(r.right as f32 / scale, x, y, true);
                 ACTION.set(Some(action));
                 match action {
-                    HeaderHit::Close => say(Signal::Close, 0),
-                    HeaderHit::Fullscreen => say(Signal::Fullscreen, 0),
-                    HeaderHit::Open => say(Signal::Open, 0),
                     HeaderHit::Drag => {
-                    let mut cursor = POINT::default();
-                    let mut window = RECT::default();
-                    if GetCursorPos(&mut cursor).is_ok() && GetWindowRect(hwnd, &mut window).is_ok() {
-                        DRAG.set(Some((hwnd, cursor, window)));
-                        SetCapture(hwnd);
+                        let mut cursor = POINT::default();
+                        let mut window = RECT::default();
+                        if GetCursorPos(&mut cursor).is_ok() && GetWindowRect(hwnd, &mut window).is_ok() {
+                            DRAG.set(Some((hwnd, cursor, window)));
+                            SetCapture(hwnd);
+                        }
                     }
-                    }
-                    HeaderHit::Back | HeaderHit::Body => {}
+                    HeaderHit::Close
+                    | HeaderHit::Fullscreen
+                    | HeaderHit::Open
+                    | HeaderHit::Back
+                    | HeaderHit::Body => {}
                 }
                 LRESULT(0)
             }
@@ -287,8 +298,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 if TWICE.take() {
                     // The button let go after a double click: that click was
                     // the double click's.
-                } else if matches!(ACTION.take(), Some(HeaderHit::Back | HeaderHit::Body)) {
-                    say(Signal::Click, lp.0);
+                } else {
+                    match ACTION.take() {
+                        Some(HeaderHit::Close) => say(Signal::Close, 0),
+                        Some(HeaderHit::Fullscreen) => say(Signal::Fullscreen, 0),
+                        Some(HeaderHit::Open) => say(Signal::Open, 0),
+                        Some(HeaderHit::Back | HeaderHit::Body) => say(Signal::Click, lp.0),
+                        Some(HeaderHit::Drag) | None => {}
+                    }
                 }
                 LRESULT(0)
             }
