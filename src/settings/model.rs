@@ -1171,15 +1171,43 @@ pub fn pages() -> Vec<Page> {
                 ),
                 row(
                     k!("Desktop date"),
-                    k!("Drag the text to move; drag the bottom-right grip to resize"),
+                    k!("Adjust its position and size with the sliders below"),
                     toggle("calendar", "desktop_date_widget", |c| {
                         c.calendar.desktop_date_widget
                     }),
                 ),
                 row(
                     k!("Fix date widget position"),
-                    k!("Lock its position and size; turn off to move or resize it"),
+                    k!("Lock the position and size sliders"),
                     toggle("calendar", "date_widget_fixed", |c| c.calendar.date_widget_fixed),
+                ),
+                row(
+                    k!("Date widget horizontal position"),
+                    k!("Distance from the left edge of the screen"),
+                    slider("calendar", "date_widget_x", -3000.0, 6000.0, 50.0, " px", |c| {
+                        c.calendar.date_widget_x as f32
+                    }),
+                ),
+                row(
+                    k!("Date widget vertical position"),
+                    k!("Distance from the top edge of the screen"),
+                    slider("calendar", "date_widget_y", -3000.0, 6000.0, 50.0, " px", |c| {
+                        c.calendar.date_widget_y as f32
+                    }),
+                ),
+                row(
+                    k!("Date widget width"),
+                    k!("Set the widget width"),
+                    slider("calendar", "date_widget_width", 300.0, 1200.0, 20.0, " px", |c| {
+                        c.calendar.date_widget_width as f32
+                    }),
+                ),
+                row(
+                    k!("Date widget height"),
+                    k!("Set the widget height"),
+                    slider("calendar", "date_widget_height", 140.0, 600.0, 10.0, " px", |c| {
+                        c.calendar.date_widget_height as f32
+                    }),
                 ),
                 row(
                     k!("Desktop date format"),

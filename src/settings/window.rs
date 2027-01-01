@@ -720,6 +720,9 @@ impl Win {
             }
             Hit::ForgetBackup => backup::forget(),
             Hit::Slider(i, track) => {
+                if self.view.slider_locked(i) {
+                    return;
+                }
                 unsafe {
                     SetCapture(self.hwnd);
                 }
@@ -787,6 +790,9 @@ impl Win {
 
     fn on_drag(&mut self, x: f32) {
         let Some((i, track, _)) = self.view.drag else { return };
+        if self.view.slider_locked(i) {
+            return;
+        }
         let Some((_, _, min, max, step)) = self.view.slider_of(i) else { return };
         let v = slider_value((x - track.x) / track.w, min, max, step);
         self.view.drag = Some((i, track, v));
@@ -802,8 +808,10 @@ impl Win {
         // A finger leaves nothing under it to light up.
         self.view.ptr = if touch::from_finger() { Pointer::default() } else { Pointer { down: false, ..self.view.ptr } };
         let Some((i, _, v)) = drag else { return };
-        if let Some((t, k, _, _, step)) = self.view.slider_of(i) {
-            self.write(t, k, &slider_toml(v, step));
+        if !self.view.slider_locked(i) {
+            if let Some((t, k, _, _, step)) = self.view.slider_of(i) {
+                self.write(t, k, &slider_toml(v, step));
+            }
         }
         self.redraw();
     }
@@ -1077,6 +1085,7 @@ impl View {
 
     fn draw_slider(&self, p: &mut Painter, right: f32, cy: f32, i: usize, row: &Row, hits: &mut Vec<(RectF, Hit)>) {
         let Control::Slider { min, max, step, unit, get, .. } = &row.control else { return };
+        let locked = self.slider_locked(i);
         let dragged = matches!(self.drag, Some((di, _, _)) if di == i);
         let v = match self.drag {
             Some((di, _, dv)) if di == i => dv,
@@ -1084,11 +1093,19 @@ impl View {
         };
         let track = RectF { x: right - SLIDER_W, y: cy - 10.0, w: SLIDER_W, h: 20.0 };
         let hit = RectF { x: track.x - 10.0, y: cy - 14.0, w: track.w + 20.0, h: 28.0 };
-        let look = if dragged { Look::Pressed } else { self.ptr.look(hit) };
+        let look = if locked {
+            Look::Idle
+        } else if dragged {
+            Look::Pressed
+        } else {
+            self.ptr.look(hit)
+        };
         widgets::slider(p, track, (v - min) / (max - min), look);
         let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
         p.text(&format!("{}{unit}", slider_toml(v, *step)), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
-        hits.push((hit, Hit::Slider(i, track)));
+        if !locked {
+            hits.push((hit, Hit::Slider(i, track)));
+        }
     }
 
     fn draw_themes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
@@ -1164,6 +1181,18 @@ impl View {
             Control::Slider { table, key, min, max, step, .. } => Some((table, key, min, max, step)),
             _ => None,
         }
+    }
+
+    fn slider_locked(&self, i: usize) -> bool {
+        self.cfg.calendar.date_widget_fixed
+            && matches!(
+                self.pages.get(self.page).and_then(|page| page.rows.get(i)).map(|row| &row.control),
+                Some(Control::Slider {
+                    table: "calendar",
+                    key: "date_widget_x" | "date_widget_y" | "date_widget_width" | "date_widget_height",
+                    ..
+                })
+            )
     }
 }
 
@@ -1544,6 +1573,32 @@ mod tests {
         let hits = drawn("settings-general", &view("General", Pointer::default()));
         let (r, _) = hits.iter().find(|(_, h)| matches!(h, Hit::Toggle("general", "start_with_windows", _))).expect("switch row");
         assert!(r.w > W - SIDEBAR_W - 2.0 * PAD - 1.0 && r.h >= ROW_H, "{r:?}");
+    }
+
+    #[test]
+    fn date_widget_geometry_sliders_unlock_and_lock_with_the_fixed_toggle() {
+        let mut v = view("Calendar", Pointer::default());
+        let indices: Vec<_> = v.pages[v.page]
+            .rows
+            .iter()
+            .enumerate()
+            .filter_map(|(i, row)| match &row.control {
+                Control::Slider {
+                    table: "calendar",
+                    key: "date_widget_x"
+                        | "date_widget_y"
+                        | "date_widget_width"
+                        | "date_widget_height",
+                    ..
+                } => Some(i),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(indices.len(), 4);
+        assert!(indices.iter().all(|&i| !v.slider_locked(i)));
+
+        v.cfg.calendar.date_widget_fixed = true;
+        assert!(indices.iter().all(|&i| v.slider_locked(i)));
     }
 
     /// Run with NP_SHOTS set to look at them.

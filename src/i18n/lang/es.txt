@@ -858,8 +858,16 @@ Pastel mint	Pastel mint
 Pastel peach	Pastel peach
 Pastel rose	Pastel rose
 Pastel sky	Pastel sky
-Drag the text to move; drag the bottom-right grip to resize	Drag the text to move; drag the bottom-right grip to resize
 Desktop date format	Desktop date format
 Choose the format of the date line	Choose the format of the date line
 Fix date widget position	Fix date widget position
-Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it
+Adjust its position and size with the sliders below	Adjust its position and size with the sliders below
+Lock the position and size sliders	Lock the position and size sliders
+Date widget horizontal position	Date widget horizontal position
+Distance from the left edge of the screen	Distance from the left edge of the screen
+Date widget vertical position	Date widget vertical position
+Distance from the top edge of the screen	Distance from the top edge of the screen
+Date widget width	Date widget width
+Set the widget width	Set the widget width
+Date widget height	Date widget height
+Set the widget height	Set the widget height

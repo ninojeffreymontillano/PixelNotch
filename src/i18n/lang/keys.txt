@@ -21,6 +21,7 @@ Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
 Add your own
+Adjust its position and size with the sliders below
 Airplane mode
 All
 All apps
@@ -146,6 +147,10 @@ Date and time
 Date on the island's clock
 Date widget colour
 Date widget design
+Date widget height
+Date widget horizontal position
+Date widget vertical position
+Date widget width
 Day and month
 Default apps
 Delete it?
@@ -160,12 +165,13 @@ Disconnect
 Disconnected
 Disk Management
 Display
+Distance from the left edge of the screen
+Distance from the top edge of the screen
 Do not disturb
 Do you like PixelNotch?
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
-Drag the text to move; drag the bottom-right grip to resize
 Drive {}
 Drives
 Drizzle
@@ -312,8 +318,8 @@ Local Security Policy
 Local account
 Location
 Lock
-Lock its position and size; turn off to move or resize it
 Lock screen
+Lock the position and size sliders
 Look for updates
 Looking for apps on this PC…
 Looking outside…
@@ -567,6 +573,8 @@ Search the web for “{}”
 Second screen only
 Secured
 Select all
+Set the widget height
+Set the widget width
 Set up
 Setting up
 Settings
