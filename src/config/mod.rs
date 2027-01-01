@@ -40,7 +40,9 @@ impl<'de> Deserialize<'de> for Rgba {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         let s = String::deserialize(d)?;
         Rgba::parse(&s).ok_or_else(|| {
-            serde::de::Error::custom(format!("invalid colour {s:?}, expected \"#RRGGBB\" or \"#RRGGBBAA\""))
+            serde::de::Error::custom(format!(
+                "invalid colour {s:?}, expected \"#RRGGBB\" or \"#RRGGBBAA\""
+            ))
         })
     }
 }
@@ -157,7 +159,16 @@ pub struct General {
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false, alt_tab: Opens::Windows }
+        Self {
+            start_with_windows: true,
+            updates: true,
+            show_tray_icon: true,
+            follow: FollowMode::Follow,
+            fixed_monitor: None,
+            language: crate::i18n::SYSTEM.to_string(),
+            windows_accent: false,
+            alt_tab: Opens::Windows,
+        }
     }
 }
 
@@ -298,14 +309,37 @@ impl Theme {
     /// is glass, also for a theme that was plain.
     fn with_opacity(&self, percent: f32) -> Theme {
         let a = (percent.clamp(OPACITY_MIN, 100.0) * 2.55).round() as u8;
-        let backdrop = if a == 0xFF { Backdrop::Solid } else { Backdrop::Glass };
-        Theme { backdrop, tint: Rgba(self.tint.0, self.tint.1, self.tint.2, a), chosen: true, ..self.clone() }
+        let backdrop = if a == 0xFF {
+            Backdrop::Solid
+        } else {
+            Backdrop::Glass
+        };
+        Theme {
+            backdrop,
+            tint: Rgba(self.tint.0, self.tint.1, self.tint.2, a),
+            chosen: true,
+            ..self.clone()
+        }
     }
 }
 
 /// Every tab, in the usual order.
 pub const PANELS: [&str; 15] = [
-    "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+    "music",
+    "search",
+    "ai",
+    "calendar",
+    "todo",
+    "notes",
+    "widgets",
+    "wallpapers",
+    "tools",
+    "shelf",
+    "taskmgr",
+    "screentime",
+    "clipboard",
+    "notifications",
+    "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
@@ -317,9 +351,20 @@ const LATER_PANELS: [(&str, u32); 4] = [("notes", 1), ("shelf", 1), ("screentime
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
 pub fn with_panel(list: &[String], name: &str) -> Vec<String> {
-    let mut out: Vec<String> = list.iter().filter(|p| p.as_str() != name).cloned().collect();
-    let before = PANELS.iter().position(|p| *p == name).unwrap_or(PANELS.len());
-    let at = PANELS[..before].iter().rev().find_map(|b| out.iter().position(|p| p == b)).map_or(0, |i| i + 1);
+    let mut out: Vec<String> = list
+        .iter()
+        .filter(|p| p.as_str() != name)
+        .cloned()
+        .collect();
+    let before = PANELS
+        .iter()
+        .position(|p| *p == name)
+        .unwrap_or(PANELS.len());
+    let at = PANELS[..before]
+        .iter()
+        .rev()
+        .find_map(|b| out.iter().position(|p| p == b))
+        .map_or(0, |i| i + 1);
     out.insert(at, name.to_string());
     out
 }
@@ -339,18 +384,37 @@ pub fn set_wallpaper_theme(t: Theme) -> bool {
 }
 
 fn wallpaper_theme() -> Theme {
-    FROM_WALLPAPER.lock().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_default()
+    FROM_WALLPAPER
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone()
+        .unwrap_or_default()
 }
 
 /// In the order Settings shows them.
 fn builtin_themes() -> [(&'static str, Theme); 11] {
-    let solid = |tint| Theme { backdrop: Backdrop::Solid, tint, ..Theme::default() };
-    let glass = |(r, g, b), accent| Theme { tint: Rgba(r, g, b, 0xB8), accent, ..Theme::default() };
+    let solid = |tint| Theme {
+        backdrop: Backdrop::Solid,
+        tint,
+        ..Theme::default()
+    };
+    let glass = |(r, g, b), accent| Theme {
+        tint: Rgba(r, g, b, 0xB8),
+        accent,
+        ..Theme::default()
+    };
     [
         (WALLPAPER_THEME, wallpaper_theme()),
         ("glass", Theme::default()),
         // Glass in greys only: no colour at all.
-        ("mono", Theme { tint: Rgba(0x1C, 0x1C, 0x1E, 0xB8), accent: Rgba(0xE5, 0xE5, 0xEA, 0xFF), ..Theme::default() }),
+        (
+            "mono",
+            Theme {
+                tint: Rgba(0x1C, 0x1C, 0x1E, 0xB8),
+                accent: Rgba(0xE5, 0xE5, 0xEA, 0xFF),
+                ..Theme::default()
+            },
+        ),
         ("black", solid(Rgba(0x00, 0x00, 0x00, 0xFF))),
         ("graphite", solid(Rgba(0x2B, 0x2B, 0x2E, 0xFF))),
         (
@@ -364,11 +428,26 @@ fn builtin_themes() -> [(&'static str, Theme); 11] {
                 chosen: false,
             },
         ),
-        ("ocean", glass((0x0B, 0x25, 0x3B), Rgba(0x66, 0xCC, 0xFF, 0xFF))),
-        ("forest", glass((0x0F, 0x29, 0x1C), Rgba(0x83, 0xE3, 0xA2, 0xFF))),
-        ("sunset", glass((0x35, 0x18, 0x14), Rgba(0xFF, 0xA5, 0x6E, 0xFF))),
-        ("rose", glass((0x34, 0x13, 0x28), Rgba(0xFF, 0x98, 0xC8, 0xFF))),
-        ("violet", glass((0x22, 0x18, 0x3A), Rgba(0xBE, 0xA6, 0xFF, 0xFF))),
+        (
+            "ocean",
+            glass((0x0B, 0x25, 0x3B), Rgba(0x66, 0xCC, 0xFF, 0xFF)),
+        ),
+        (
+            "forest",
+            glass((0x0F, 0x29, 0x1C), Rgba(0x83, 0xE3, 0xA2, 0xFF)),
+        ),
+        (
+            "sunset",
+            glass((0x35, 0x18, 0x14), Rgba(0xFF, 0xA5, 0x6E, 0xFF)),
+        ),
+        (
+            "rose",
+            glass((0x34, 0x13, 0x28), Rgba(0xFF, 0x98, 0xC8, 0xFF)),
+        ),
+        (
+            "violet",
+            glass((0x22, 0x18, 0x3A), Rgba(0xBE, 0xA6, 0xFF, 0xFF)),
+        ),
     ]
 }
 
@@ -392,7 +471,17 @@ pub struct PopupsCfg {
 
 impl Default for PopupsCfg {
     fn default() -> Self {
-        Self { volume: true, mic: true, caps_lock: true, brightness: true, bluetooth: true, bluetooth_gone: false, notifications: true, wifi: false, duration_ms: 1500 }
+        Self {
+            volume: true,
+            mic: true,
+            caps_lock: true,
+            brightness: true,
+            bluetooth: true,
+            bluetooth_gone: false,
+            notifications: true,
+            wifi: false,
+            duration_ms: 1500,
+        }
     }
 }
 
@@ -451,8 +540,12 @@ pub struct CalendarCfg {
     /// A movable desktop date window.
     pub desktop_date_widget: bool,
     pub date_format: DateFormat,
+    pub date_widget_style: DateWidgetStyle,
+    pub date_widget_color: DateWidgetColor,
     pub date_widget_x: i32,
     pub date_widget_y: i32,
+    pub date_widget_width: i32,
+    pub date_widget_height: i32,
 }
 
 impl Default for CalendarCfg {
@@ -464,8 +557,54 @@ impl Default for CalendarCfg {
             widget_y: 100,
             desktop_date_widget: false,
             date_format: DateFormat::Full,
+            date_widget_style: DateWidgetStyle::Reference,
+            date_widget_color: DateWidgetColor::Rose,
             date_widget_x: 420,
             date_widget_y: 100,
+            date_widget_width: 480,
+            date_widget_height: 210,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DateWidgetStyle {
+    #[default]
+    Reference,
+    Minimal,
+    Digital,
+}
+
+impl DateWidgetStyle {
+    pub fn name(self) -> &'static str {
+        match self {
+            DateWidgetStyle::Reference => "reference",
+            DateWidgetStyle::Minimal => "minimal",
+            DateWidgetStyle::Digital => "digital",
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DateWidgetColor {
+    #[default]
+    Rose,
+    Lavender,
+    Mint,
+    Sky,
+    Peach,
+}
+
+impl DateWidgetColor {
+    pub fn name(self) -> &'static str {
+        match self {
+            DateWidgetColor::Rose => "rose",
+            DateWidgetColor::Lavender => "lavender",
+            DateWidgetColor::Mint => "mint",
+            DateWidgetColor::Sky => "sky",
+            DateWidgetColor::Peach => "peach",
         }
     }
 }
@@ -508,7 +647,13 @@ pub struct ClipboardCfg {
 
 impl Default for ClipboardCfg {
     fn default() -> Self {
-        Self { enabled: true, max_items: 200, capture_private: !crate::store::STORE, paste_on_click: true, skip_apps: Vec::new() }
+        Self {
+            enabled: true,
+            max_items: 200,
+            capture_private: !crate::store::STORE,
+            paste_on_click: true,
+            skip_apps: Vec::new(),
+        }
     }
 }
 
@@ -524,7 +669,11 @@ pub struct NotificationsCfg {
 
 impl Default for NotificationsCfg {
     fn default() -> Self {
-        Self { enabled: true, muted_apps: Vec::new(), without_banners: false }
+        Self {
+            enabled: true,
+            muted_apps: Vec::new(),
+            without_banners: false,
+        }
     }
 }
 
@@ -700,8 +849,14 @@ pub enum StatusItem {
 }
 
 pub const DEFAULT_STATUS_ORDER: [StatusItem; 8] = [
-    StatusItem::Tray, StatusItem::Mic, StatusItem::Language, StatusItem::Network,
-    StatusItem::Sound, StatusItem::Quick, StatusItem::Battery, StatusItem::Clock,
+    StatusItem::Tray,
+    StatusItem::Mic,
+    StatusItem::Language,
+    StatusItem::Network,
+    StatusItem::Sound,
+    StatusItem::Quick,
+    StatusItem::Battery,
+    StatusItem::Clock,
 ];
 
 /// Keep the first mention of each item, then fill in any left out.
@@ -716,7 +871,9 @@ pub fn normalize_status_order(configured: &[StatusItem]) -> Vec<StatusItem> {
 }
 
 pub fn resolved_status_order(configured: &[StatusItem]) -> [StatusItem; 8] {
-    normalize_status_order(configured).try_into().expect("each status item appears once")
+    normalize_status_order(configured)
+        .try_into()
+        .expect("each status item appears once")
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -887,7 +1044,11 @@ impl TaskbarCfg {
     }
 
     pub fn hiding(&self) -> BarHide {
-        if self.autohide { self.hide } else { BarHide::Off }
+        if self.autohide {
+            self.hide
+        } else {
+            BarHide::Off
+        }
     }
 
     pub fn height_dip(&self) -> f32 {
@@ -917,7 +1078,10 @@ pub struct TaskMgrCfg {
 
 impl Default for TaskMgrCfg {
     fn default() -> Self {
-        Self { rows: 8, sort: SortBy::Cpu }
+        Self {
+            rows: 8,
+            sort: SortBy::Cpu,
+        }
     }
 }
 
@@ -1033,7 +1197,10 @@ pub struct SearchCfg {
 
 impl Default for SearchCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), new_window: Vec::new() }
+        Self {
+            key: Hotkey::parse("alt+space").unwrap_or_default(),
+            new_window: Vec::new(),
+        }
     }
 }
 
@@ -1048,7 +1215,10 @@ pub struct ScreenshotsCfg {
 
 impl Default for ScreenshotsCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("ctrl+printscreen").unwrap_or_default(), copy: true }
+        Self {
+            key: Hotkey::parse("ctrl+printscreen").unwrap_or_default(),
+            copy: true,
+        }
     }
 }
 
@@ -1119,7 +1289,11 @@ impl Config {
     /// Every theme's name: the built-in ones, then the user's own.
     pub fn theme_names(&self) -> Vec<&str> {
         let built_in = builtin_themes().map(|(n, _)| n);
-        let own = self.themes.keys().map(String::as_str).filter(|n| !built_in.contains(n));
+        let own = self
+            .themes
+            .keys()
+            .map(String::as_str)
+            .filter(|n| !built_in.contains(n));
         built_in.into_iter().chain(own).collect()
     }
 
@@ -1129,7 +1303,9 @@ impl Config {
             return;
         }
         for (name, since) in LATER_PANELS {
-            if since > self.panels_version && !self.panels.iter().any(|p| p.eq_ignore_ascii_case(name)) {
+            if since > self.panels_version
+                && !self.panels.iter().any(|p| p.eq_ignore_ascii_case(name))
+            {
                 self.panels = with_panel(&self.panels, name);
             }
         }
@@ -1163,13 +1339,19 @@ impl fmt::Display for ConfigError {
 /// Parses config text. Missing keys take defaults; built-in themes are always present.
 pub fn parse(text: &str) -> Result<Config, ConfigError> {
     let mut cfg: Config = toml::from_str(text).map_err(|e| ConfigError {
-        line: e.span().map(|s| text[..s.start.min(text.len())].matches('\n').count() + 1),
+        line: e
+            .span()
+            .map(|s| text[..s.start.min(text.len())].matches('\n').count() + 1),
         message: e.message().to_string(),
     })?;
     cfg.add_builtin_themes();
     accent::apply(&mut cfg, text);
     if let Some(percent) = cfg.island.opacity {
-        cfg.themes = cfg.themes.iter().map(|(name, t)| (name.clone(), t.with_opacity(percent))).collect();
+        cfg.themes = cfg
+            .themes
+            .iter()
+            .map(|(name, t)| (name.clone(), t.with_opacity(percent)))
+            .collect();
     }
     cfg.add_later_panels();
     Ok(cfg)
@@ -1182,7 +1364,9 @@ pub fn data_dir() -> PathBuf {
     if let Some(dir) = crate::store::folder() {
         return dir;
     }
-    let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("data")));
+    let beside = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join("data")));
     let dir = beside.unwrap_or_else(|| PathBuf::from("data"));
     let _ = std::fs::create_dir_all(&dir);
     dir
@@ -1209,24 +1393,55 @@ mod tests {
     use super::*;
 
     #[test]
+    fn desktop_date_appearance_is_configurable() {
+        let cfg = parse(
+            "[calendar]\ndate_widget_style = \"digital\"\ndate_widget_color = \"mint\"",
+        )
+        .unwrap();
+        assert_eq!(cfg.calendar.date_widget_style, DateWidgetStyle::Digital);
+        assert_eq!(cfg.calendar.date_widget_color, DateWidgetColor::Mint);
+    }
+
+    #[test]
     fn the_chosen_opacity_goes_for_every_theme_and_keeps_its_colours() {
         let plain = parse("theme = \"black\"").unwrap();
-        assert_eq!((plain.active_theme().opacity(), plain.active_theme().chosen), (100.0, false));
+        assert_eq!(
+            (plain.active_theme().opacity(), plain.active_theme().chosen),
+            (100.0, false)
+        );
         let c = parse("theme = \"black\"\n[island]\nopacity = 60").unwrap();
         // A plain theme becomes see-through; its colour stays.
-        assert_eq!((c.active_theme().backdrop, c.active_theme().tint), (Backdrop::Glass, Rgba(0, 0, 0, 153)));
+        assert_eq!(
+            (c.active_theme().backdrop, c.active_theme().tint),
+            (Backdrop::Glass, Rgba(0, 0, 0, 153))
+        );
         assert!(c.themes.values().all(|t| t.opacity() == 60.0 && t.chosen));
         // All of it: one plain colour, with nothing to blur behind it.
-        assert_eq!(parse("[island]\nopacity = 100").unwrap().active_theme().backdrop, Backdrop::Solid);
+        assert_eq!(
+            parse("[island]\nopacity = 100")
+                .unwrap()
+                .active_theme()
+                .backdrop,
+            Backdrop::Solid
+        );
         // Never so little that the words can't be read.
-        assert_eq!(parse("[island]\nopacity = 0").unwrap().active_theme().opacity(), OPACITY_MIN);
+        assert_eq!(
+            parse("[island]\nopacity = 0")
+                .unwrap()
+                .active_theme()
+                .opacity(),
+            OPACITY_MIN
+        );
     }
 
     #[test]
     fn taskbar_defaults_off_48_all_monitors_not_imported() {
         let t = Config::default().taskbar;
         assert!(!t.enabled && !t.preview);
-        assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 48.0, None));
+        assert_eq!(
+            (t.monitors, t.edge, t.height, t.pinned.clone()),
+            (BarMonitors::All, BarEdge::Auto, 48.0, None)
+        );
     }
 
     #[test]
@@ -1250,15 +1465,25 @@ mod tests {
     #[test]
     fn a_repeated_status_item_keeps_its_first_place() {
         use StatusItem::*;
-        let t = parse("[taskbar]\nstatus_order = ['sound', 'clock', 'sound', 'tray', 'clock']").unwrap().taskbar;
-        assert_eq!(normalize_status_order(&t.status_order), [Sound, Clock, Tray, Mic, Language, Network, Quick, Battery]);
+        let t = parse("[taskbar]\nstatus_order = ['sound', 'clock', 'sound', 'tray', 'clock']")
+            .unwrap()
+            .taskbar;
+        assert_eq!(
+            normalize_status_order(&t.status_order),
+            [Sound, Clock, Tray, Mic, Language, Network, Quick, Battery]
+        );
     }
 
     #[test]
     fn missing_status_items_follow_in_their_usual_order() {
         use StatusItem::*;
-        let t = parse("[taskbar]\nstatus_order = ['battery', 'network']").unwrap().taskbar;
-        assert_eq!(normalize_status_order(&t.status_order), [Battery, Network, Tray, Mic, Language, Sound, Quick, Clock]);
+        let t = parse("[taskbar]\nstatus_order = ['battery', 'network']")
+            .unwrap()
+            .taskbar;
+        assert_eq!(
+            normalize_status_order(&t.status_order),
+            [Battery, Network, Tray, Mic, Language, Sound, Quick, Clock]
+        );
     }
 
     #[test]
@@ -1268,16 +1493,32 @@ mod tests {
 
     #[test]
     fn an_island_dock_gap_defaults_to_8_and_is_clamped() {
-        let island = TaskbarCfg { shape: BarShape::Island, ..TaskbarCfg::default() };
+        let island = TaskbarCfg {
+            shape: BarShape::Island,
+            ..TaskbarCfg::default()
+        };
         assert_eq!(island.gap_dip(), 8.0);
-        assert_eq!(TaskbarCfg { gap: 99.0, ..island }.gap_dip(), 24.0);
+        assert_eq!(
+            TaskbarCfg {
+                gap: 99.0,
+                ..island
+            }
+            .gap_dip(),
+            24.0
+        );
     }
 
     #[test]
     fn the_dock_hangs_flush_from_its_edge_by_default() {
         let t = TaskbarCfg::default();
         assert_eq!((t.shape, t.gap_dip()), (BarShape::Notch, 0.0));
-        assert_eq!(parse("[taskbar]\nshape = \"island\"\n").unwrap().taskbar.shape, BarShape::Island);
+        assert_eq!(
+            parse("[taskbar]\nshape = \"island\"\n")
+                .unwrap()
+                .taskbar
+                .shape,
+            BarShape::Island
+        );
     }
 
     #[test]
@@ -1285,20 +1526,36 @@ mod tests {
         assert_eq!(TaskbarCfg::default().hiding(), BarHide::Maximized);
         let hiding = |text: &str| parse(text).unwrap().taskbar.hiding();
         assert_eq!(hiding("[taskbar]\nhide = \"always\"\n"), BarHide::Always);
-        assert_eq!(hiding("[taskbar]\nautohide = false\nhide = \"always\"\n"), BarHide::Off);
+        assert_eq!(
+            hiding("[taskbar]\nautohide = false\nhide = \"always\"\n"),
+            BarHide::Off
+        );
     }
 
     #[test]
     fn edge_parses_and_defaults_to_auto() {
         assert_eq!(TaskbarCfg::default().edge, BarEdge::Auto);
-        assert_eq!(parse("[taskbar]\nedge = \"left\"\n").unwrap().taskbar.edge, BarEdge::Left);
+        assert_eq!(
+            parse("[taskbar]\nedge = \"left\"\n").unwrap().taskbar.edge,
+            BarEdge::Left
+        );
     }
 
     #[test]
     fn the_dock_fits_its_apps_until_chosen_otherwise() {
         assert_eq!(TaskbarCfg::default().width, BarWidth::Fit);
-        for (text, w) in [("fit", BarWidth::Fit), ("full", BarWidth::Full), ("maximized", BarWidth::Maximized)] {
-            assert_eq!(parse(&format!("[taskbar]\nwidth = \"{text}\"\n")).unwrap().taskbar.width, w);
+        for (text, w) in [
+            ("fit", BarWidth::Fit),
+            ("full", BarWidth::Full),
+            ("maximized", BarWidth::Maximized),
+        ] {
+            assert_eq!(
+                parse(&format!("[taskbar]\nwidth = \"{text}\"\n"))
+                    .unwrap()
+                    .taskbar
+                    .width,
+                w
+            );
         }
     }
 
@@ -1315,9 +1572,23 @@ mod tests {
     #[test]
     fn screen_time_is_kept_for_two_weeks_until_chosen() {
         assert_eq!(parse("").unwrap().screentime.keep, KeepTime::TwoWeeks);
-        assert_eq!(parse("[screentime]").unwrap().screentime.keep, KeepTime::TwoWeeks);
-        for k in [KeepTime::TwoWeeks, KeepTime::ThreeMonths, KeepTime::OneYear, KeepTime::TwoYears] {
-            assert_eq!(parse(&format!("[screentime]\nkeep = \"{}\"", k.name())).unwrap().screentime.keep, k);
+        assert_eq!(
+            parse("[screentime]").unwrap().screentime.keep,
+            KeepTime::TwoWeeks
+        );
+        for k in [
+            KeepTime::TwoWeeks,
+            KeepTime::ThreeMonths,
+            KeepTime::OneYear,
+            KeepTime::TwoYears,
+        ] {
+            assert_eq!(
+                parse(&format!("[screentime]\nkeep = \"{}\"", k.name()))
+                    .unwrap()
+                    .screentime
+                    .keep,
+                k
+            );
         }
         // Never less than the file of the last days holds.
         assert_eq!(KeepTime::TwoWeeks.days(), crate::screentime::RECENT);
@@ -1335,38 +1606,71 @@ mod tests {
     #[test]
     fn the_clock_beside_the_music_is_off_until_chosen() {
         assert!(!MusicCfg::default().clock);
-        assert!(parse("[music]
+        assert!(
+            parse(
+                "[music]
 clock = true
-").unwrap().music.clock);
+"
+            )
+            .unwrap()
+            .music
+            .clock
+        );
     }
 
     #[test]
     fn the_music_colour_on_the_island_is_off_until_chosen() {
         assert!(!MusicCfg::default().tint);
-        assert!(parse("[music]
+        assert!(
+            parse(
+                "[music]
 tint = true
-").unwrap().music.tint);
+"
+            )
+            .unwrap()
+            .music
+            .tint
+        );
     }
 
     #[test]
     fn the_recycle_bin_is_on_the_dock_only_when_asked_for() {
         assert!(!TaskbarCfg::default().recycle_bin);
-        assert!(parse("[taskbar]\nrecycle_bin = true").unwrap().taskbar.recycle_bin);
+        assert!(
+            parse("[taskbar]\nrecycle_bin = true")
+                .unwrap()
+                .taskbar
+                .recycle_bin
+        );
     }
 
     #[test]
     fn the_docks_speed_and_show_desktop_are_read() {
         let d = TaskbarCfg::default();
         assert_eq!((d.speed, d.desktop), (BarSpeed::Normal, false));
-        let c = parse("[taskbar]
+        let c = parse(
+            "[taskbar]
 speed = \"calm\"
 desktop = true
-").unwrap();
+",
+        )
+        .unwrap();
         assert_eq!((c.taskbar.speed, c.taskbar.desktop), (BarSpeed::Calm, true));
-        assert_eq!(parse("[taskbar]
+        assert_eq!(
+            parse(
+                "[taskbar]
 speed = \"quick\"
-").unwrap().taskbar.speed, BarSpeed::Quick);
-        assert!(BarSpeed::Calm.pace() > BarSpeed::Normal.pace() && BarSpeed::Normal.pace() > BarSpeed::Quick.pace());
+"
+            )
+            .unwrap()
+            .taskbar
+            .speed,
+            BarSpeed::Quick
+        );
+        assert!(
+            BarSpeed::Calm.pace() > BarSpeed::Normal.pace()
+                && BarSpeed::Normal.pace() > BarSpeed::Quick.pace()
+        );
         assert_eq!(BarSpeed::Normal.pace(), 1.0);
     }
 
@@ -1374,8 +1678,20 @@ speed = \"quick\"
     fn the_quick_settings_button_takes_the_place_of_a_missing_battery_unless_told() {
         let t = parse("").unwrap().taskbar;
         assert_eq!(t.quick, QuickButton::Auto);
-        assert_eq!((QuickButton::Auto.shows(true), QuickButton::Auto.shows(false)), (false, true));
-        assert_eq!((QuickButton::Always.shows(true), QuickButton::Never.shows(false)), (true, false));
+        assert_eq!(
+            (
+                QuickButton::Auto.shows(true),
+                QuickButton::Auto.shows(false)
+            ),
+            (false, true)
+        );
+        assert_eq!(
+            (
+                QuickButton::Always.shows(true),
+                QuickButton::Never.shows(false)
+            ),
+            (true, false)
+        );
         let always = parse("[taskbar]\nquick = \"always\"\n").unwrap().taskbar;
         assert_eq!(always.quick, QuickButton::Always);
     }
@@ -1384,7 +1700,10 @@ speed = \"quick\"
     fn taskbar_section_parses() {
         let c = parse("[taskbar]\nenabled = true\nmonitors = \"primary\"\ngap = 4\nheight = 100\npinned = ['C:\\x.exe']\n").unwrap();
         assert!(c.taskbar.enabled);
-        assert_eq!((c.taskbar.monitors, c.taskbar.gap), (BarMonitors::Primary, 4.0));
+        assert_eq!(
+            (c.taskbar.monitors, c.taskbar.gap),
+            (BarMonitors::Primary, 4.0)
+        );
         assert_eq!(c.taskbar.height_dip(), 72.0);
         assert_eq!(c.taskbar.pinned, Some(vec!["C:\\x.exe".to_string()]));
     }
@@ -1393,13 +1712,32 @@ speed = \"quick\"
     fn the_new_dock_and_island_options_default_to_todays_look() {
         let d = parse("").unwrap();
         assert!(d.taskbar.desktop_line, "Show desktop keeps its line");
-        assert!(!d.taskbar.under, "maximised windows stop beside a dock that stays");
-        assert!(!d.taskbar.wheel_volume, "the wheel over the dock does nothing");
-        assert!(!d.taskbar.middle_close, "the middle button opens another window");
-        assert!(parse("[taskbar]\nmiddle_close = true").unwrap().taskbar.middle_close);
+        assert!(
+            !d.taskbar.under,
+            "maximised windows stop beside a dock that stays"
+        );
+        assert!(
+            !d.taskbar.wheel_volume,
+            "the wheel over the dock does nothing"
+        );
+        assert!(
+            !d.taskbar.middle_close,
+            "the middle button opens another window"
+        );
+        assert!(
+            parse("[taskbar]\nmiddle_close = true")
+                .unwrap()
+                .taskbar
+                .middle_close
+        );
         assert!(!d.island.music_line, "music shows on the closed island");
         let c = parse("[taskbar]\ndesktop_line = false\nunder = true\nwheel_volume = true\n[island]\nmusic_line = true").unwrap();
-        assert!(!c.taskbar.desktop_line && c.taskbar.under && c.taskbar.wheel_volume && c.island.music_line);
+        assert!(
+            !c.taskbar.desktop_line
+                && c.taskbar.under
+                && c.taskbar.wheel_volume
+                && c.island.music_line
+        );
     }
 
     #[test]
@@ -1413,48 +1751,101 @@ speed = \"quick\"
     #[test]
     fn the_dock_shows_the_battery_until_it_is_turned_off() {
         assert!(parse("").unwrap().taskbar.show_battery);
-        assert!(!parse("[taskbar]\nshow_battery = false").unwrap().taskbar.show_battery);
+        assert!(
+            !parse("[taskbar]\nshow_battery = false")
+                .unwrap()
+                .taskbar
+                .show_battery
+        );
     }
 
     #[test]
     fn the_battery_opens_the_island_unless_windows_is_chosen() {
         assert_eq!(parse("").unwrap().taskbar.battery, BatteryOpens::Island);
-        assert_eq!(parse("[taskbar]\nbattery = \"windows\"").unwrap().taskbar.battery, BatteryOpens::Windows);
+        assert_eq!(
+            parse("[taskbar]\nbattery = \"windows\"")
+                .unwrap()
+                .taskbar
+                .battery,
+            BatteryOpens::Windows
+        );
     }
 
     #[test]
     fn the_tray_icon_shows_until_it_is_turned_off() {
         assert!(parse("").unwrap().general.show_tray_icon);
-        assert!(!parse("[general]\nshow_tray_icon = false\n").unwrap().general.show_tray_icon);
+        assert!(
+            !parse("[general]\nshow_tray_icon = false\n")
+                .unwrap()
+                .general
+                .show_tray_icon
+        );
     }
 
     #[test]
     fn taskbar_vertical_align_defaults_to_centre_and_parses_top() {
-        assert_eq!(parse("").unwrap().taskbar.vertical_align, VerticalAlign::Centre);
-        assert_eq!(parse("[taskbar]\nvertical_align = \"top\"\n").unwrap().taskbar.vertical_align, VerticalAlign::Top);
+        assert_eq!(
+            parse("").unwrap().taskbar.vertical_align,
+            VerticalAlign::Centre
+        );
+        assert_eq!(
+            parse("[taskbar]\nvertical_align = \"top\"\n")
+                .unwrap()
+                .taskbar
+                .vertical_align,
+            VerticalAlign::Top
+        );
     }
 
     #[test]
     fn compact_status_icons_are_off_until_enabled() {
         assert!(!parse("").unwrap().taskbar.compact_status_icons);
-        assert!(!parse("[taskbar]\ncompact_status_icons = false").unwrap().taskbar.compact_status_icons);
-        assert!(parse("[taskbar]\ncompact_status_icons = true").unwrap().taskbar.compact_status_icons);
+        assert!(
+            !parse("[taskbar]\ncompact_status_icons = false")
+                .unwrap()
+                .taskbar
+                .compact_status_icons
+        );
+        assert!(
+            parse("[taskbar]\ncompact_status_icons = true")
+                .unwrap()
+                .taskbar
+                .compact_status_icons
+        );
     }
 
     #[test]
     fn taskbar_tray_defaults_to_primary_and_parses_all() {
         assert_eq!(parse("").unwrap().taskbar.tray, BarMonitors::Primary);
-        assert_eq!(parse("[taskbar]\ntray = \"all\"\n").unwrap().taskbar.tray, BarMonitors::All);
-        assert_eq!(parse("[taskbar]\ntray = \"primary\"\n").unwrap().taskbar.tray, BarMonitors::Primary);
+        assert_eq!(
+            parse("[taskbar]\ntray = \"all\"\n").unwrap().taskbar.tray,
+            BarMonitors::All
+        );
+        assert_eq!(
+            parse("[taskbar]\ntray = \"primary\"\n")
+                .unwrap()
+                .taskbar
+                .tray,
+            BarMonitors::Primary
+        );
     }
 
     #[test]
     fn the_language_follows_windows_unless_chosen() {
         assert_eq!(parse("").unwrap().general.language, "system");
-        assert_eq!(parse("[general]\nlanguage = \"pt-BR\"").unwrap().general.language, "pt-BR");
+        assert_eq!(
+            parse("[general]\nlanguage = \"pt-BR\"")
+                .unwrap()
+                .general
+                .language,
+            "pt-BR"
+        );
         // A language we don't have isn't an error: it follows Windows.
         let odd = parse("[general]\nlanguage = \"tlh\"").expect("unknown language still loads");
-        assert_eq!(crate::i18n::resolve(&odd.general.language, "ja-JP"), crate::i18n::Lang::Ja);
+        assert_eq!(
+            crate::i18n::resolve(&odd.general.language, "ja-JP"),
+            crate::i18n::Lang::Ja
+        );
         assert!(parse("[general]\nlanguage = 3").is_err());
     }
 
@@ -1472,10 +1863,30 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools"]);
+        assert_eq!(
+            panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"),
+            [
+                "controls",
+                "calendar",
+                "todo",
+                "notes",
+                "shelf",
+                "screentime",
+                "clipboard"
+            ]
+        );
+        assert_eq!(
+            panels("panels = [\"music\", \"tools\"]"),
+            ["music", "todo", "notes", "tools", "shelf", "screentime"]
+        );
+        assert_eq!(
+            panels("panels = [\"music\", \"tools\"]\npanels_version = 1"),
+            ["music", "todo", "tools"]
+        );
+        assert_eq!(
+            panels("panels = [\"music\", \"tools\"]\npanels_version = 2"),
+            ["music", "tools"]
+        );
     }
 
     #[test]
@@ -1489,9 +1900,15 @@ speed = \"quick\"
     fn themes_are_listed_built_in_ones_first() {
         let c = parse("[themes.aqua]\ntint=\"#101010\"").unwrap();
         let names = c.theme_names();
-        assert_eq!((names[0], names[1], *names.last().unwrap()), ("wallpaper", "glass", "aqua"));
+        assert_eq!(
+            (names[0], names[1], *names.last().unwrap()),
+            ("wallpaper", "glass", "aqua")
+        );
         assert_eq!(names.len(), c.themes.len());
-        assert_eq!(parse("theme = \"ocean\"").unwrap().active_theme().accent, Rgba(0x66, 0xCC, 0xFF, 0xFF));
+        assert_eq!(
+            parse("theme = \"ocean\"").unwrap().active_theme().accent,
+            Rgba(0x66, 0xCC, 0xFF, 0xFF)
+        );
     }
 
     #[test]
@@ -1507,7 +1924,9 @@ speed = \"quick\"
 
     #[test]
     fn reload_keeps_last_good_on_error() {
-        let mut h = ConfigHolder { current: parse("theme=\"black\"").unwrap() };
+        let mut h = ConfigHolder {
+            current: parse("theme=\"black\"").unwrap(),
+        };
         assert!(h.reload("theme = ").is_err());
         assert_eq!(h.current.theme, "black");
     }
@@ -1517,12 +1936,19 @@ speed = \"quick\"
         let island = parse("").unwrap().island;
         assert_eq!(island.open_on, OpenOn::Hover);
         assert!(island.key.is("off"));
-        assert_eq!(parse("[island]\nopen_on = \"hover\"\nkey = \"off\"").unwrap().island, island);
+        assert_eq!(
+            parse("[island]\nopen_on = \"hover\"\nkey = \"off\"")
+                .unwrap()
+                .island,
+            island
+        );
     }
 
     #[test]
     fn the_island_can_open_with_a_click_or_a_key() {
-        let island = parse("[island]\nopen_on = \"click\"\nkey = \"alt+`\"").unwrap().island;
+        let island = parse("[island]\nopen_on = \"click\"\nkey = \"alt+`\"")
+            .unwrap()
+            .island;
         assert_eq!(island.open_on, OpenOn::Click);
         assert!(island.key.is("alt+`"));
     }
@@ -1540,8 +1966,16 @@ speed = \"quick\"
         assert_eq!(i.hover_delay_ms, 250);
         assert_eq!(i.dodge, Dodge::Slim);
         assert_eq!((i.slim_w, i.slim_h), (120.0, 6.0));
-        assert_eq!(parse("[island]
-dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
+        assert_eq!(
+            parse(
+                "[island]
+dodge = \"off\""
+            )
+            .unwrap()
+            .island
+            .dodge,
+            Dodge::Off
+        );
     }
 
     #[test]
@@ -1560,26 +1994,59 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
         let def = parse("").unwrap().island;
         assert_eq!(def.clock_size, 100.0);
         assert_eq!(def.clock_scale(), 1.0);
-        assert_eq!(parse("[island]\nclock_size = 135").unwrap().island.clock_scale(), 1.35);
-        assert_eq!(parse("[island]\nclock_size = 50").unwrap().island.clock_scale(), 1.0);
-        assert_eq!(parse("[island]\nclock_size = 250").unwrap().island.clock_scale(), 1.5);
+        assert_eq!(
+            parse("[island]\nclock_size = 135")
+                .unwrap()
+                .island
+                .clock_scale(),
+            1.35
+        );
+        assert_eq!(
+            parse("[island]\nclock_size = 50")
+                .unwrap()
+                .island
+                .clock_scale(),
+            1.0
+        );
+        assert_eq!(
+            parse("[island]\nclock_size = 250")
+                .unwrap()
+                .island
+                .clock_scale(),
+            1.5
+        );
     }
 
     #[test]
     fn pin_closed_lyrics_defaults_off_and_parses() {
         assert!(!parse("").unwrap().music.pin_closed_lyrics);
-        assert!(parse("[music]\npin_closed_lyrics = true\n").unwrap().music.pin_closed_lyrics);
+        assert!(
+            parse("[music]\npin_closed_lyrics = true\n")
+                .unwrap()
+                .music
+                .pin_closed_lyrics
+        );
     }
 
     #[test]
     fn closed_lyrics_defaults_off_and_parses() {
         assert!(!parse("").unwrap().music.closed_lyrics);
-        assert!(parse("[music]\nclosed_lyrics = true\n").unwrap().music.closed_lyrics);
+        assert!(
+            parse("[music]\nclosed_lyrics = true\n")
+                .unwrap()
+                .music
+                .closed_lyrics
+        );
     }
 
     #[test]
     fn show_on_notification_defaults_off_and_parses() {
         assert!(!parse("").unwrap().taskbar.show_on_notification);
-        assert!(parse("[taskbar]\nshow_on_notification = true\n").unwrap().taskbar.show_on_notification);
+        assert!(
+            parse("[taskbar]\nshow_on_notification = true\n")
+                .unwrap()
+                .taskbar
+                .show_on_notification
+        );
     }
 }

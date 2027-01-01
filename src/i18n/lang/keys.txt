@@ -8,7 +8,6 @@
 3 months
 7 days
 A movable calendar window on the desktop
-A movable date window on the desktop
 A note before events
 A thin strip at the end of the dock
 AI
@@ -77,7 +76,10 @@ Change
 Changing…
 Check for updates
 Checking the link…
+Choose a pastel colour for the desktop date
 Choose files
+Choose how the desktop date looks
+Choose the format of the date line
 City
 Clear
 Clear all
@@ -142,8 +144,9 @@ Data & about
 Data folder
 Data usage
 Date and time
-Date format
 Date on the island's clock
+Date widget colour
+Date widget design
 Day and month
 Default apps
 Delete it?
@@ -151,7 +154,9 @@ Delete settings and history too
 Desktop PCs only
 Desktop calendar
 Desktop date
+Desktop date format
 Device Manager
+Digital
 Disconnect
 Disconnected
 Disk Management
@@ -161,6 +166,7 @@ Do you like PixelNotch?
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
+Drag to reposition; drag an edge to resize
 Drive {}
 Drives
 Drizzle
@@ -168,6 +174,7 @@ Drop files here
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
+Editorial
 Empty Recycle Bin
 Empty pill
 End
@@ -199,7 +206,6 @@ Fonts
 For the weather in the Widgets tab
 Force end
 Forest
-Format used by the desktop date widget
 Found 1 event in {} ✓
 Found {} events in {} ✓
 Frequent
@@ -469,6 +475,11 @@ Partly cloudy
 Paste
 Paste link
 Paste on click
+Pastel lavender
+Pastel mint
+Pastel peach
+Pastel rose
+Pastel sky
 Pause notch
 Paused
 Permission wasn't given

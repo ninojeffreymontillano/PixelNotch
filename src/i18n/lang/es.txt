@@ -848,11 +848,22 @@ With Auto-hide on: keep the dock out while an app has an unread notification or 
 Desktop calendar	Desktop calendar
 A movable calendar window on the desktop	A movable calendar window on the desktop
 Desktop date	Desktop date
-A movable date window on the desktop	A movable date window on the desktop
-Date format	Date format
-Format used by the desktop date widget	Format used by the desktop date widget
 Full date	Full date
 Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
+Choose a pastel colour for the desktop date	Elige un color pastel para la fecha del escritorio
+Choose how the desktop date looks	Elige el aspecto de la fecha del escritorio
+Date widget colour	Color del widget de fecha
+Date widget design	Dise?o del widget de fecha
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Lavanda pastel
+Pastel mint	Menta pastel
+Pastel peach	Melocot?n pastel
+Pastel rose	Rosa pastel
+Pastel sky	Azul cielo pastel
+Drag to reposition; drag an edge to resize	Arrastra para mover y un borde para cambiar el tama?o
+Desktop date format	Formato de fecha del escritorio
+Choose the format of the date line	Elige el formato de la l?nea de fecha
