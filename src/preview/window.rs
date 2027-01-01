@@ -1,18 +1,22 @@
 //! The preview's window: glass in the middle of the screen, never taking
-//! the keyboard.
+//! the keyboard. A dropped-file preview may take it when clicked so its
+//! contents can scroll with the wheel.
 
 use std::sync::Once;
 
 use windows::Foundation::Numerics::Vector2;
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_ID, GWLP_USERDATA, GetClientRect, GetWindowLongPtrW, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE,
-    PostMessageW, RegisterClassExW, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEWHEEL,
-    WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_ID, GWLP_USERDATA,
+    GetClientRect, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, IDC_ARROW, LoadCursorW,
+    MA_ACTIVATE, MA_NOACTIVATE, PostMessageW, RegisterClassExW, SWP_NOACTIVATE, SWP_SHOWWINDOW,
+    SetWindowLongPtrW, SetWindowPos, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
+    WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEWHEEL, WM_NCHITTEST, WNDCLASSEXW, WS_EX_NOACTIVATE,
+    WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{BOOL, PCWSTR, Result, w};
 
@@ -56,12 +60,17 @@ const TAB: &str = "    ";
 
 const GLYPH_OPEN: char = '\u{E8A7}';
 const GLYPH_CLOSE: char = '\u{E711}';
+const GLYPH_FULLSCREEN: char = '\u{E740}';
+const GLYPH_RESTORE: char = '\u{E73F}';
 const GLYPH_BACK: char = '\u{E72B}';
 const GLYPH_FOLDER: char = '\u{E8B7}';
 const GLYPH_FILE: char = '\u{E7C3}';
 
 /// The body's size (DIP) for a file on a screen of `screen` DIP.
-fn body_size(body: &Body, screen: (f32, f32), scale: f32) -> (f32, f32) {
+fn body_size(body: &Body, screen: (f32, f32), scale: f32, fullscreen: bool) -> (f32, f32) {
+    if fullscreen {
+        return (screen.0 - 2.0 * PAD, screen.1 - HEAD - PAD);
+    }
     let most = (screen.0 * SHARE, screen.1 * SHARE - HEAD);
     match body {
         Body::Picture(p) => {
@@ -117,11 +126,12 @@ fn row_at(list: RectF, page: usize, x: f32, y: f32) -> Option<usize> {
     (list.contains(x, y) && row < page).then_some(row)
 }
 
-/// The header's buttons for a window `w` DIP wide: open, close.
-fn buttons(w: f32) -> [RectF; 2] {
+/// The header's buttons for a window `w` DIP wide: fullscreen, open, close.
+fn buttons(w: f32) -> [RectF; 3] {
     let y = (HEAD - BUTTON) / 2.0;
     let close = RectF { x: w - PAD - BUTTON + 4.0, y, w: BUTTON, h: BUTTON };
-    [RectF { x: close.x - BUTTON, ..close }, close]
+    let open = RectF { x: close.x - BUTTON, ..close };
+    [RectF { x: open.x - BUTTON, ..close }, open, close]
 }
 
 fn register_class() {
@@ -148,7 +158,7 @@ thread_local! {
     static TWICE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Clicks and the wheel go to the island's window, which owns everything.
+/// Input goes to the island's window, which owns the preview's state.
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     unsafe {
         let say = |s: Signal, l: isize| {
@@ -160,7 +170,24 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
         };
         match msg {
-            WM_MOUSEACTIVATE => LRESULT(MA_NOACTIVATE as isize),
+            WM_MOUSEACTIVATE => {
+                let dropped = GetWindowLongPtrW(hwnd, GWLP_ID) as u32 == WM_APP_DROPPED_PREVIEW;
+                LRESULT(if dropped { MA_ACTIVATE as isize } else { MA_NOACTIVATE as isize })
+            }
+            WM_NCHITTEST => {
+                let mut rect = RECT::default();
+                let _ = GetWindowRect(hwnd, &mut rect);
+                let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
+                let point = POINT { x: (lp.0 & 0xFFFF) as i16 as i32, y: ((lp.0 >> 16) & 0xFFFF) as i16 as i32 };
+                let (x, y) = ((point.x - rect.left) as f32 / scale, (point.y - rect.top) as f32 / scale);
+                let width = (rect.right - rect.left) as f32 / scale;
+                let [full, open, close] = buttons(width);
+                if y >= 0.0 && y < HEAD && !full.contains(x, y) && !open.contains(x, y) && !close.contains(x, y) && !(back_button().contains(x, y)) {
+                    LRESULT(windows::Win32::UI::WindowsAndMessaging::HTCAPTION as isize)
+                } else {
+                    LRESULT(windows::Win32::UI::WindowsAndMessaging::HTCLIENT as isize)
+                }
+            }
             WM_LBUTTONDOWN => {
                 // A new click. The last double click may have closed its
                 // window before the button was let go.
@@ -172,12 +199,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 let _ = GetClientRect(hwnd, &mut r);
                 let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
                 let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32 / scale, ((lp.0 >> 16) & 0xFFFF) as i16 as f32 / scale);
-                let [open, close] = buttons(r.right as f32 / scale);
+                let [full, open, close] = buttons(r.right as f32 / scale);
                 if TWICE.take() {
                     // The button let go after a double click: that click was
                     // the double click's.
                 } else if close.contains(x, y) {
                     say(Signal::Close, 0);
+                } else if full.contains(x, y) {
+                    say(Signal::Fullscreen, 0);
                 } else if open.contains(x, y) {
                     say(Signal::Open, 0);
                 } else {
@@ -192,6 +221,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             }
             WM_MOUSEWHEEL => {
                 say(Signal::Wheel, ((wp.0 >> 16) & 0xFFFF) as i16 as isize);
+                LRESULT(0)
+            }
+            WM_KEYDOWN if wp.0 as u32 == 0x1B => {
+                say(Signal::Close, 0);
+                LRESULT(0)
+            }
+            WM_CLOSE => {
+                say(Signal::Close, 0);
                 LRESULT(0)
             }
             _ => DefWindowProcW(hwnd, msg, wp, lp),
@@ -211,6 +248,8 @@ pub struct PreviewWindow {
     top: usize,
     size: (f32, f32),
     scale: f32,
+    fullscreen: bool,
+    restore_rect: Option<RECT>,
     /// The file as its preview handler shows it, while one does.
     shown: Option<Shown>,
 }
@@ -218,7 +257,8 @@ pub struct PreviewWindow {
 impl PreviewWindow {
     pub fn open(file: Loaded, explorer: HWND, island: HWND, dropped: bool, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<PreviewWindow> {
         register_class();
-        let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
+        let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP;
+        let ex = if dropped { ex } else { ex | WS_EX_NOACTIVATE };
         let hwnd =
             unsafe { CreateWindowExW(ex, CLASS, w!("PixelNotch preview"), WS_POPUP, 0, 0, 16, 16, None, None, Some(GetModuleHandleW(None)?.into()), None)? };
         let on = BOOL(1);
@@ -231,7 +271,20 @@ impl PreviewWindow {
             let _ = DestroyWindow(hwnd);
         })?;
         // From here on dropping it destroys the window.
-        let mut w = PreviewWindow { hwnd, visual, file, picture: None, lines: Vec::new(), back: false, top: 0, size: LEAST, scale: 1.0, shown: None };
+        let mut w = PreviewWindow {
+            hwnd,
+            visual,
+            file,
+            picture: None,
+            lines: Vec::new(),
+            back: false,
+            top: 0,
+            size: LEAST,
+            scale: 1.0,
+            fullscreen: false,
+            restore_rect: None,
+            shown: None,
+        };
         w.visual.set_theme(&dense(theme))?;
         w.refresh(explorer, dev, text, theme)?;
         let middle = Vector2 { x: w.size.0 * w.scale / 2.0, y: w.size.1 * w.scale / 2.0 };
@@ -269,12 +322,13 @@ impl PreviewWindow {
     }
 
     fn refresh(&mut self, explorer: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
-        let mon: MonitorInfo = monitors::info_for(unsafe { MonitorFromWindow(explorer, MONITOR_DEFAULTTONEAREST) }).ok_or_else(windows::core::Error::empty)?;
+        let target = if self.fullscreen { self.hwnd } else { explorer };
+        let mon: MonitorInfo = monitors::info_for(unsafe { MonitorFromWindow(target, MONITOR_DEFAULTTONEAREST) }).ok_or_else(windows::core::Error::empty)?;
         // The last file's handler goes before anything else is drawn.
         self.shown = None;
         let s = mon.scale;
         self.scale = s;
-        let (bw, bh) = body_size(&self.file.body, (mon.rect.width() as f32 / s, mon.rect.height() as f32 / s), s);
+        let (bw, bh) = body_size(&self.file.body, (mon.rect.width() as f32 / s, mon.rect.height() as f32 / s), s, self.fullscreen);
         self.size = (bw.max(LEAST.0) + 2.0 * PAD, bh.max(LEAST.1) + HEAD + PAD);
         self.picture = match &self.file.body {
             Body::Picture(p) | Body::Icon(Some(p)) | Body::Handler(_, Some(p)) => Some(upload_pbgra(dev, p.size.0, p.size.1, &p.data)?),
@@ -284,9 +338,14 @@ impl PreviewWindow {
         self.lines = Vec::new();
         let (w, h) = ((self.size.0 * s).round(), (self.size.1 * s).round());
         self.visual.resize_content(dev, w, h)?;
-        self.visual.set_shape(Vector2 { x: w, y: h }, Vector2 { x: 0.0, y: 0.0 }, RADIUS * s, None, 0.0, false)?;
+        let radius = if self.fullscreen { 0.0 } else { RADIUS * s };
+        self.visual.set_shape(Vector2 { x: w, y: h }, Vector2 { x: 0.0, y: 0.0 }, radius, None, 0.0, false)?;
         self.draw(dev, text, theme)?;
-        let (x, y) = (mon.rect.left + (mon.rect.width() - w as i32) / 2, mon.rect.top + (mon.rect.height() - h as i32) / 2);
+        let (x, y) = if self.fullscreen {
+            (mon.rect.left, mon.rect.top)
+        } else {
+            (mon.rect.left + (mon.rect.width() - w as i32) / 2, mon.rect.top + (mon.rect.height() - h as i32) / 2)
+        };
         unsafe { SetWindowPos(self.hwnd, Some(HWND_TOPMOST), x, y, w as i32, h as i32, SWP_NOACTIVATE | SWP_SHOWWINDOW)? };
         if let Body::Handler(clsid, _) = &self.file.body {
             let b = self.body_rect();
@@ -332,13 +391,44 @@ impl PreviewWindow {
         }
     }
 
+    pub fn toggle_fullscreen(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
+        if self.fullscreen {
+            let rect = self.restore_rect.ok_or_else(windows::core::Error::empty)?;
+            self.fullscreen = false;
+            self.refresh(self.hwnd, dev, text, theme)?;
+            unsafe {
+                SetWindowPos(
+                    self.hwnd,
+                    Some(HWND_TOPMOST),
+                    rect.left,
+                    rect.top,
+                    rect.right - rect.left,
+                    rect.bottom - rect.top,
+                    SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                )?;
+            }
+            self.restore_rect = None;
+        } else {
+            let mut rect = RECT::default();
+            unsafe { GetWindowRect(self.hwnd, &mut rect)? };
+            self.restore_rect = Some(rect);
+            self.fullscreen = true;
+            if let Err(e) = self.refresh(self.hwnd, dev, text, theme) {
+                self.fullscreen = false;
+                self.restore_rect = None;
+                return Err(e);
+            }
+        }
+        Ok(())
+    }
+
     fn draw(&mut self, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
         let body = self.body_rect();
         let mono = TextStyle { size: TEXT, color: theme.text, mono: true, ..TextStyle::default() };
         let (page, top) = (self.page(), self.top);
-        let PreviewWindow { visual, file, picture, lines: shown, size, scale, back, .. } = self;
+        let PreviewWindow { visual, file, picture, lines: shown, size, scale, back, fullscreen, .. } = self;
         draw_on(visual.content_surface(), &dev.dwrite, text, theme, *scale, |p| {
-            draw_head(p, size.0, file, *back, theme);
+            draw_head(p, size.0, file, *back, *fullscreen, theme);
             match (&file.body, &*picture) {
                 (Body::Picture(px) | Body::Handler(_, Some(px)), Some(bmp)) => p.image(bmp, fitted(px.size, body, *scale), 10.0),
                 (Body::Icon(_), Some(bmp)) => p.scaled_image(bmp, RectF { x: body.x + (body.w - ICON) / 2.0, y: body.y + (body.h - ICON) / 2.0, w: ICON, h: ICON }),
@@ -380,15 +470,16 @@ fn draw_folder<'a>(p: &mut Painter, body: RectF, on_view: impl Iterator<Item = &
     }
 }
 
-fn draw_head(p: &mut Painter, w: f32, file: &Loaded, back: bool, theme: &Theme) {
-    let [open, close] = buttons(w);
+fn draw_head(p: &mut Painter, w: f32, file: &Loaded, back: bool, fullscreen: bool, theme: &Theme) {
+    let [full, open, close] = buttons(w);
     if back {
         p.icon(GLYPH_BACK, back_button(), 14.0, theme.text);
     }
     let x = if back { PAD + BUTTON } else { PAD + 6.0 };
-    let room = open.x - x - 8.0;
+    let room = full.x - x - 8.0;
     p.text(&file.name, RectF { x, y: 8.0, w: room, h: 20.0 }, &TextStyle { size: 14.0, weight: 600, color: theme.text, ..TextStyle::default() });
     p.text(&file.facts, RectF { x, y: 27.0, w: room, h: 16.0 }, &TextStyle { size: 11.5, color: theme.subtext, align: Align::Left, ..TextStyle::default() });
+    p.icon(if fullscreen { GLYPH_RESTORE } else { GLYPH_FULLSCREEN }, full, 14.0, theme.text);
     p.icon(GLYPH_OPEN, open, 14.0, theme.text);
     p.icon(GLYPH_CLOSE, close, 13.0, theme.text);
 }
@@ -416,11 +507,11 @@ mod tests {
 
     #[test]
     fn pictures_keep_their_shape_and_fit_the_screen() {
-        let (w, h) = body_size(&picture(4000, 3000), SCREEN, 1.25);
+        let (w, h) = body_size(&picture(4000, 3000), SCREEN, 1.25, false);
         assert!(w <= SCREEN.0 * SHARE && h + HEAD <= SCREEN.1 * SHARE + 1.0);
         assert!((w / h - 4.0 / 3.0).abs() < 0.01);
         // A small one isn't blown up.
-        assert_eq!(body_size(&picture(125, 50), SCREEN, 1.25), (100.0, 40.0));
+        assert_eq!(body_size(&picture(125, 50), SCREEN, 1.25, false), (100.0, 40.0));
     }
 
     #[test]
@@ -489,14 +580,21 @@ mod tests {
 
     #[test]
     fn the_back_button_is_left_of_the_others() {
-        let (back, [open, _]) = (back_button(), buttons(LEAST.0 + 2.0 * PAD));
-        assert!(back.x >= 0.0 && back.y >= 0.0 && back.y + back.h <= HEAD && back.x + back.w < open.x);
+        let (back, [full, _, _]) = (back_button(), buttons(LEAST.0 + 2.0 * PAD));
+        assert!(back.x >= 0.0 && back.y >= 0.0 && back.y + back.h <= HEAD && back.x + back.w < full.x);
     }
 
     #[test]
     fn the_buttons_are_inside_the_header() {
-        let [open, close] = buttons(424.0);
-        assert!(open.x + open.w <= close.x && close.x + close.w <= 424.0);
-        assert!(open.y >= 0.0 && open.y + open.h <= HEAD);
+        let [full, open, close] = buttons(424.0);
+        assert!(full.x + full.w <= open.x && open.x + open.w <= close.x && close.x + close.w <= 424.0);
+        assert!(full.y >= 0.0 && full.y + full.h <= HEAD);
+    }
+
+    #[test]
+    fn fullscreen_text_fills_the_available_screen() {
+        let (w, h) = body_size(&Body::Text(String::new()), SCREEN, 1.0, true);
+        assert_eq!(w, SCREEN.0 - 2.0 * PAD);
+        assert_eq!(h, SCREEN.1 - HEAD - PAD);
     }
 }

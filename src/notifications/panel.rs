@@ -164,6 +164,8 @@ pub struct NotifPanel {
     store: NotifStore,
     access: Access,
     listener: Option<Listener>,
+    notifications_enabled: bool,
+    identity_setup_running: bool,
     primed: bool,
     /// New notifications since the tab was last open.
     unread: usize,
@@ -184,7 +186,7 @@ pub struct NotifPanel {
 }
 
 impl NotifPanel {
-    pub fn new(ctx_tx: &crate::events::EventSender) -> Self {
+    pub fn new(ctx_tx: &crate::events::EventSender, notifications_enabled: bool) -> Self {
         let identity = has_package_identity();
         if identity {
             crate::ui::app_icons::start(ctx_tx.clone());
@@ -193,6 +195,8 @@ impl NotifPanel {
             store: NotifStore::default(),
             access: if identity { Access::Waiting } else { Access::NoIdentity },
             listener: identity.then(|| Listener::start(ctx_tx.clone())),
+            notifications_enabled,
+            identity_setup_running: false,
             primed: false,
             unread: 0,
             is_open: false,
@@ -205,6 +209,19 @@ impl NotifPanel {
             dnd: windows_settings::do_not_disturb(),
             dnd_pending: None,
         }
+    }
+
+    fn start_identity_setup(&mut self, tx: &crate::events::EventSender) {
+        if self.identity_setup_running {
+            return;
+        }
+        self.identity_setup_running = true;
+        self.access = Access::SettingUp;
+        let tx = tx.clone();
+        crate::net::spawn("identity", move || {
+            let exe = std::env::current_exe().unwrap_or_default();
+            tx.send(AppEvent::Identity(identity::set_up(&exe)));
+        });
     }
 
     fn refresh_dnd(&mut self) {
@@ -397,6 +414,10 @@ impl NotifPanel {
     }
 }
 
+fn should_set_up_identity(was_enabled: bool, enabled: bool, has_identity: bool) -> bool {
+    enabled && !was_enabled && !has_identity
+}
+
 impl Panel for NotifPanel {
     fn id(&self) -> PanelId {
         PanelId::Notifications
@@ -483,12 +504,7 @@ impl Panel for NotifPanel {
                 }
             }
             NotifAction::SetUp => {
-                self.access = Access::SettingUp;
-                let tx = ctx.tx.clone();
-                crate::net::spawn("identity", move || {
-                    let exe = std::env::current_exe().unwrap_or_default();
-                    tx.send(AppEvent::Identity(identity::set_up(&exe)));
-                });
+                self.start_identity_setup(ctx.tx);
             }
             NotifAction::ToggleDnd => {
                 let target = !self.dnd;
@@ -531,17 +547,26 @@ impl Panel for NotifPanel {
             }
             AppEvent::Identity(how) if *how != Outcome::Done => {
                 self.access = Access::NoIdentity;
+                self.identity_setup_running = false;
                 true
+            }
+            AppEvent::ConfigChanged => {
+                let was_enabled = self.notifications_enabled;
+                self.notifications_enabled = ctx.cfg.notifications.enabled;
+                if should_set_up_identity(was_enabled, self.notifications_enabled, has_package_identity()) {
+                    self.start_identity_setup(ctx.tx);
+                }
+                false
             }
             AppEvent::Notifications(items) if ctx.cfg.notifications.enabled => {
                 self.access = Access::Allowed;
                 self.take_list(items, ctx);
                 true
             }
+
             _ => false,
         }
     }
-
     fn smooth_wheel(&self) -> bool {
         true
     }
@@ -640,6 +665,8 @@ mod tests {
             store: NotifStore::default(),
             access: Access::Allowed,
             listener: None,
+            notifications_enabled: true,
+            identity_setup_running: false,
             primed: true,
             unread: 0,
             is_open: false,
@@ -652,6 +679,14 @@ mod tests {
             dnd: false,
             dnd_pending: None,
         }
+    }
+
+    #[test]
+    fn enabling_notifications_requests_identity_only_on_the_opt_in_transition() {
+        assert!(should_set_up_identity(false, true, false));
+        assert!(!should_set_up_identity(true, true, false));
+        assert!(!should_set_up_identity(false, true, true));
+        assert!(!should_set_up_identity(true, false, false));
     }
 
     #[test]
@@ -815,7 +850,7 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_notifications() {
         let (tx, _rx) = crate::events::EventSender::new(Default::default());
-        let mut panel = NotifPanel::new(&tx);
+        let mut panel = NotifPanel::new(&tx, true);
         panel.access = Access::Allowed;
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
         let item = |id, app: &str, title: &str, body: &str| NotifItem { title: title.into(), body: body.into(), at_ms: now - id as i64 * 240_000, ..n(id, app) };

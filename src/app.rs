@@ -779,7 +779,7 @@ fn idle_fit_scaled(w: f32, tw: f32, dw: f32, mark: f32, gap: f32, pad: f32) -> (
     ((room / (tw + mark)).min(1.0), false)
 }
 
-fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
+fn make_panel(id: PanelId, tx: &EventSender, notifications_enabled: bool) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
@@ -794,7 +794,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Tools => Box::new(tools::panel::ToolsPanel::new()),
         PanelId::TaskMgr => Box::new(crate::taskmgr::panel::TaskPanel::new()),
         PanelId::Clipboard => Box::new(crate::clipboard::panel::ClipPanel::new()),
-        PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),
+        PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx, notifications_enabled)),
         PanelId::Controls => Box::new(crate::controls::panel::ControlsPanel::new()),
     }
 }
@@ -859,11 +859,12 @@ fn arrange_panels(
     ids: &[PanelId],
     mut old: Vec<Box<dyn Panel>>,
     tx: &EventSender,
+    notifications_enabled: bool,
 ) -> Vec<Box<dyn Panel>> {
     ids.iter()
         .map(|id| match old.iter().position(|p| p.id() == *id) {
             Some(i) => old.swap_remove(i),
-            None => make_panel(*id, tx),
+            None => make_panel(*id, tx, notifications_enabled),
         })
         .collect()
 }
@@ -951,7 +952,7 @@ impl App {
         );
         crate::music::session::set_player(&cfg.music.player);
         crate::screentime::watch::set_keep(cfg.screentime.keep.days());
-        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
+        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx, cfg.notifications.enabled);
         config::watch::spawn(config::data_dir(), tx.clone());
         crate::render::lost::tell(hwnd);
         let mut app = App {
@@ -1362,6 +1363,13 @@ impl App {
             Signal::Wheel => {
                 if let Some(window) = &mut self.dropped_preview {
                     window.scroll(lp.0 as i32, &self.dev, &self.text, self.cfg.current.active_theme());
+                }
+            }
+            Signal::Fullscreen => {
+                if let Some(window) = &mut self.dropped_preview {
+                    if let Err(e) = window.toggle_fullscreen(&self.dev, &self.text, self.cfg.current.active_theme()) {
+                        log::debug(&format!("dropped text preview fullscreen failed: {e}"));
+                    }
                 }
             }
             Signal::Click | Signal::Twice => {}
@@ -2768,7 +2776,7 @@ impl App {
         if new_order != old_order {
             let active_id = old_order.get(self.active).copied();
             let old = std::mem::take(&mut self.panels);
-            self.panels = arrange_panels(&new_order, old, &self.tx);
+            self.panels = arrange_panels(&new_order, old, &self.tx, self.cfg.current.notifications.enabled);
             self.active = active_id
                 .and_then(|id| self.panels.iter().position(|p| p.id() == id))
                 .unwrap_or(0);

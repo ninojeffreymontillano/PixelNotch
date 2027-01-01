@@ -64,11 +64,14 @@ pub enum Signal {
     /// A click, or a double click, with where it was.
     Click = 5,
     Twice = 6,
+    Fullscreen = 7,
 }
 
 impl Signal {
     pub fn from_id(id: usize) -> Option<Signal> {
-        [Signal::Toggle, Signal::Close, Signal::Open, Signal::Wheel, Signal::Click, Signal::Twice].into_iter().find(|s| *s as usize == id)
+        [Signal::Toggle, Signal::Close, Signal::Open, Signal::Wheel, Signal::Click, Signal::Twice, Signal::Fullscreen]
+            .into_iter()
+            .find(|s| *s as usize == id)
     }
 }
 
@@ -155,6 +158,13 @@ impl Preview {
                 if let Some(p) = self.clicked.take() {
                     self.close();
                     crate::taskbar::pins::launch(&p);
+                }
+            }
+            Signal::Fullscreen => {
+                if let Some(w) = &mut self.window {
+                    if let Err(e) = w.toggle_fullscreen(dev, &self.text, theme) {
+                        log::debug(&format!("preview fullscreen failed: {e}"));
+                    }
                 }
             }
         }
