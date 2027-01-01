@@ -32,14 +32,6 @@ pub struct Widget {
     hwnd: HWND,
 }
 
-impl Drop for Widget {
-    fn drop(&mut self) {
-        unsafe {
-            let _ = DestroyWindow(self.hwnd);
-        }
-    }
-}
-
 #[derive(Default)]
 struct State {
     month: Option<Month>,
@@ -201,7 +193,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     InvalidateRect(hwnd, None, true);
                 } else if point.x >= W - 80 && point.x < W - 44 {
                     let _ = save_keys("calendar", &[("desktop_widget", "false")]);
-                    if let Ok(mut guard) = WIDGET.lock() { *guard = None; }
+                    if let Ok(mut guard) = WIDGET.lock() {
+                        if let Some(widget) = guard.take() {
+                            let _ = DestroyWindow(widget.hwnd);
+                        }
+                    }
                 }
                 return LRESULT(0);
             }
@@ -233,7 +229,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             LRESULT(0)
         }
         WM_PAINT => { paint(hwnd); LRESULT(0) }
-        WM_ERASEBKGND => LRESULT(1)
+        WM_ERASEBKGND => LRESULT(1),
         WM_DESTROY => {
             let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut State;
             if !ptr.is_null() {

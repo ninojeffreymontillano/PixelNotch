@@ -1039,6 +1039,7 @@ fn screen_heading(card: RectF, row: RectF, label_w: f32, name_w: f32) -> (RectF,
     let w = (row.w - label_w.ceil()).max(name_w.ceil() + SCREEN_CHIP_INSETS).min(SCREEN_CHIP_W);
     let chip = RectF { x: card.x + card.w - CARD_PAD - w, y: row.y + (row.h - SCREEN_CHIP_H) / 2.0, w, h: SCREEN_CHIP_H };
     (RectF { w: chip.x - row.x - 2.0, ..row }, chip)
+}
 
 /// The brightness slider in its `row`: shorter when the percentage stands at
 /// its end, as the screen's chip has its place in the heading (#191).
