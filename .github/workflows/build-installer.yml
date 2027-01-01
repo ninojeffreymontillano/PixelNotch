@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   installer:
@@ -56,16 +56,20 @@ jobs:
           Write-Warning 'WINDOWS_SIGNING_CERTIFICATE and WINDOWS_SIGNING_PASSWORD are not configured; the installer is unsigned.'
           Write-Warning 'Configure a trusted code-signing PFX in GitHub Actions secrets to remove SmartScreen warnings.'
 
-      - name: Package installer for browser download
+      - name: Publish latest-build release asset
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          Compress-Archive -Path dist\PixelNotch-Setup.exe,dist\PixelNotch-Setup.exe.sha256 `
-            -DestinationPath dist\PixelNotch-Setup.zip -Force
-
-      - name: Upload installer package
-        uses: actions/upload-artifact@v4
-        with:
-          name: PixelNotch-Setup
-          path: dist/PixelNotch-Setup.zip
-          if-no-files-found: error
-          retention-days: 30
+          $tag = 'latest-build'
+          $title = "PixelNotch latest build $env:GITHUB_SHA"
+          $notes = "Automated latest build for commit $env:GITHUB_SHA"
+          $existing = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --title $title --notes $notes --prerelease
+          } else {
+            gh release create $tag --title $title --notes $notes --prerelease
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Creating or updating the latest-build release failed' }
+          gh release upload $tag dist\PixelNotch-Setup.exe dist\PixelNotch-Setup.exe.sha256 --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Uploading the latest-build release assets failed' }
