@@ -1,0 +1,44 @@
+name: Build installer
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-src
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --quiet
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          . .\scripts\small.ps1
+          Build-Small x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Building the installer failed' }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\x86_64-pc-windows-msvc\release\pixelperch.exe dist\PixelPerch-Setup.exe
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelPerch-Setup
+          path: dist/PixelPerch-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
