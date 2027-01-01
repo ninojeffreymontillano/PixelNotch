@@ -82,7 +82,6 @@ Caps Lock	Caps Lock
 Cast	Truyền
 Change	Đổi
 Changing…	Đang đổi…
-Check for updates	Kiểm tra cập nhật
 Checking the link…	Đang kiểm tra liên kết…
 Choose files	Chọn tệp
 City	Thành phố
@@ -219,7 +218,6 @@ Images	Ảnh
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Trong Explorer và trên màn hình nền; phím mũi tên để chuyển tiếp, Space hoặc Esc để đóng
 In {} days	Sau {} ngày
 Install	Cài đặt
-Install and restart	Cài đặt và khởi động lại
 Install update	Cài đặt bản cập nhật
 Installed apps	Ứng dụng đã cài đặt
 Installing. Windows asks for your permission for notifications…	Đang cài đặt. Windows sẽ xin phép bạn cho thông báo…
@@ -411,7 +409,6 @@ Preview files with Space	Xem trước tệp bằng Space
 Printers and scanners	Máy in & máy quét
 Privacy and security	Quyền riêng tư & bảo mật
 Project	Chiếu
-Project page	Trang dự án
 Push the pointer against the edge to bring the dock back	Đẩy con trỏ vào cạnh màn hình để hiện lại dock
 Quick	Nhanh
 Quick Controls	Điều khiển nhanh
@@ -780,7 +777,6 @@ View account	Xem tài khoản
 View my benefits	Xem quyền lợi của tôi
 What you open here is kept for next time	Những gì bạn mở ở đây được giữ lại cho lần sau
 With the Windows key too	Cả bằng phím Windows
-Support PixelNotch	Ủng hộ PixelNotch
 Start on the dock	Start trên dock
 Off: it opens a new window, as on Windows' taskbar	Tắt: mở một cửa sổ mới, như trên thanh tác vụ của Windows
 Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	Thao tác này thay th�
 The backup couldn't be saved.	Không thể lưu bản sao lưu.
 This is no PixelNotch backup, or it is damaged.	Đây không phải bản sao lưu của PixelNotch, hoặc tệp đã hỏng.
 The backup couldn't be restored. Nothing was changed.	Không thể khôi phục bản sao lưu. Chưa có gì thay đổi.
-What's new	Có gì mới
-Everything that changed in each version	Mọi thay đổi trong từng phiên bản
 Back	Quay lại
 Light under the pointer	Ánh sáng dưới con trỏ
 The light square behind the icon you point at	Ô vuông sáng phía sau biểu tượng bạn trỏ vào
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	Ch?n m?u pastel cho ng?y tr?n m?n h?nh n?n
-Choose how the desktop date looks	Ch?n ki?u hi?n th? ng?y tr?n m?n h?nh n?n
-Date widget colour	M?u ti?n ?ch ng?y tr?n m?n h?nh n?n
-Date widget design	Thi?t k? ti?n ?ch ng?y tr?n m?n h?nh n?n
-Digital	K? thu?t s?
-Editorial	Bi?n t?p
-Pastel lavender	T?m o?i h??ng pastel
-Pastel mint	Xanh b?c h? pastel
-Pastel peach	??o pastel
-Pastel rose	H?ng pastel
-Pastel sky	Xanh da tr?i pastel
-Drag to reposition; drag an edge to resize	K?o ?? di chuy?n; k?o c?nh ?? ??i k?ch th??c
-Desktop date format	??nh d?ng ng?y tr?n m?n h?nh n?n
-Choose the format of the date line	Ch?n ??nh d?ng d?ng ng?y
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

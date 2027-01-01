@@ -83,7 +83,6 @@ Caps Lock	Caps Lock
 Cast	कास्ट करें
 Change	बदलें
 Changing…	बदला जा रहा है…
-Check for updates	अपडेट की जाँच करें
 Checking the link…	लिंक जाँचा जा रहा है…
 Choose files	फ़ाइलें चुनें
 City	शहर
@@ -218,7 +217,6 @@ Images	चित्र
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
 In {} days	{} दिन में
 Install	इंस्टॉल करें
-Install and restart	इंस्टॉल करें और पुनः प्रारंभ करें
 Install update	अपडेट इंस्टॉल करें
 Installed apps	इंस्टॉल किए गए ऐप्स
 Installing. Windows asks for your permission for notifications…	इंस्टॉल हो रहा है। Windows सूचनाओं के लिए आपकी अनुमति माँगेगा…
@@ -408,7 +406,6 @@ Preview files with Space	Space से फ़ाइलों का पूर्�
 Printers and scanners	प्रिंटर और स्कैनर
 Privacy and security	गोपनीयता और सुरक्षा
 Project	प्रोजेक्ट
-Project page	प्रोजेक्ट पेज
 Push the pointer against the edge to bring the dock back	डॉक वापस लाने के लिए पॉइंटर को किनारे पर ले जाएँ
 Quick	तेज़
 Quick Controls	त्वरित नियंत्रण
@@ -780,7 +777,6 @@ When several apps have music, the island shows this one	कई ऐप में 
 Which assistants the AI tab shows	AI टैब कौन से असिस्टेंट दिखाता है
 Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी सूचनाएँ दिखाएँ
 Turn off an app's banners in Windows to see it only here	सूचनाएँ सिर्फ़ आइलैंड पर देखने के लिए Windows में उस ऐप के बैनर बंद करें
-Support PixelNotch	PixelNotch का समर्थन करें
 Start on the dock	डॉक पर Start
 Off: it opens a new window, as on Windows' taskbar	बंद: Windows टास्कबार की तरह नई विंडो खुलती है
 Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	यह आपकी स
 The backup couldn't be saved.	बैकअप सहेजा नहीं जा सका।
 This is no PixelNotch backup, or it is damaged.	यह PixelNotch का बैकअप नहीं है, या यह खराब है।
 The backup couldn't be restored. Nothing was changed.	बैकअप पुनर्स्थापित नहीं हो सका। कुछ भी नहीं बदला गया।
-What's new	नया क्या है
-Everything that changed in each version	हर संस्करण में जो कुछ बदला
 Back	वापस
 Light under the pointer	पॉइंटर के नीचे रोशनी
 The light square behind the icon you point at	जिस आइकन पर पॉइंटर है उसके पीछे का हल्का चौकोर
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	???????? ????? ?? ??? ?????? ??? ?????
-Choose how the desktop date looks	???????? ????? ?? ??? ?????
-Date widget colour	???????? ????? ????? ?? ???
-Date widget design	???????? ????? ????? ?? ???????
-Digital	??????
-Editorial	????????
-Pastel lavender	?????? ???????
-Pastel mint	?????? ????
-Pastel peach	?????? ???
-Pastel rose	?????? ??????
-Pastel sky	?????? ??????
-Drag to reposition; drag an edge to resize	????? ????? ?? ??? ??????; ???? ????? ?? ??? ?????? ?? ??????
-Desktop date format	???????? ?? ????? ?? ???????
-Choose the format of the date line	????? ?? ?????? ?? ??????? ?????
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

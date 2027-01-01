@@ -74,7 +74,6 @@ Cast
 Centred
 Change
 Changing…
-Check for updates
 Checking the link…
 Choose a pastel colour for the desktop date
 Choose files
@@ -184,7 +183,6 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
 Events from the calendars you use
 Every screen
-Everything that changed in each version
 Export
 Extend
 Fetched from LRCLIB using only the song title and artist
@@ -194,6 +192,7 @@ Find an app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
 Fit
 Fitted to its apps, or along the whole edge like Windows' taskbar
+Fix date widget position
 Floating
 Floating shape only
 Fog
@@ -262,7 +261,6 @@ Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In {} days
 Install
-Install and restart
 Install update
 Installed apps
 Installing. Windows asks for your permission for notifications…
@@ -314,6 +312,7 @@ Local Security Policy
 Local account
 Location
 Lock
+Lock its position and size; turn off to move or resize it
 Lock screen
 Look for updates
 Looking for apps on this PC…
@@ -518,7 +517,6 @@ Printers and scanners
 Privacy and security
 Programs and Features
 Project
-Project page
 Push the pointer against the edge to bring the dock back
 Quick
 Quick Controls
@@ -624,7 +622,6 @@ Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
 Sunset
-Support PixelNotch
 Synced lyrics
 System properties
 Tabs
@@ -758,7 +755,6 @@ What drops down from the island
 What the closed island shows
 What you copy, kept for later
 What you open here is kept for next time
-What's new
 Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing

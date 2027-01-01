@@ -946,6 +946,7 @@ impl App {
             cfg.calendar.date_widget_y,
             cfg.calendar.date_widget_width,
             cfg.calendar.date_widget_height,
+            cfg.calendar.date_widget_fixed,
         );
         crate::music::session::set_player(&cfg.music.player);
         crate::screentime::watch::set_keep(cfg.screentime.keep.days());
@@ -2708,6 +2709,7 @@ impl App {
             self.cfg.current.calendar.date_widget_y,
             self.cfg.current.calendar.date_widget_width,
             self.cfg.current.calendar.date_widget_height,
+            self.cfg.current.calendar.date_widget_fixed,
         );
         crate::music::session::set_player(&self.cfg.current.music.player);
         crate::screentime::watch::set_keep(self.cfg.current.screentime.keep.days());

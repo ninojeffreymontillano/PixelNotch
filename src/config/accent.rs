@@ -27,7 +27,10 @@ pub fn set(now: Option<Rgba>) -> bool {
 /// Windows' accent colour as it is now (`None` where this PC can't say).
 pub fn read() -> Option<Rgba> {
     use windows::UI::ViewManagement::{UIColorType, UISettings};
-    let c = UISettings::new().ok()?.GetColorValue(UIColorType::Accent).ok()?;
+    let c = UISettings::new()
+        .ok()?
+        .GetColorValue(UIColorType::Accent)
+        .ok()?;
     Some(Rgba(c.R, c.G, c.B, 0xFF))
 }
 
@@ -43,9 +46,15 @@ fn kept() -> Option<Rgba> {
 /// Which themes the config file names, and which of those give an `accent`.
 pub fn named_in(text: &str) -> (BTreeSet<String>, BTreeSet<String>) {
     let table: toml::Table = toml::from_str(text).unwrap_or_default();
-    let Some(themes) = table.get("themes").and_then(|t| t.as_table()) else { return Default::default() };
+    let Some(themes) = table.get("themes").and_then(|t| t.as_table()) else {
+        return Default::default();
+    };
     let all = themes.keys().cloned().collect();
-    let with_accent = themes.iter().filter(|(_, t)| t.get("accent").is_some()).map(|(n, _)| n.clone()).collect();
+    let with_accent = themes
+        .iter()
+        .filter(|(_, t)| t.get("accent").is_some())
+        .map(|(n, _)| n.clone())
+        .collect();
     (all, with_accent)
 }
 
@@ -60,7 +69,9 @@ pub fn apply(cfg: &mut Config, text: &str) {
     for (name, theme) in cfg.themes.iter_mut() {
         // The wallpaper's accent comes from the picture. A built-in theme that
         // has its own accent isn't the default cyan, so it is left alone too.
-        let chooses = own_accent.contains(name) || name == WALLPAPER_THEME || (!own.contains(name) && theme.accent != ACCENT);
+        let chooses = own_accent.contains(name)
+            || name == WALLPAPER_THEME
+            || (!own.contains(name) && theme.accent != ACCENT);
         if !chooses {
             theme.accent = readable_on(windows, theme.tint);
         }
@@ -71,7 +82,11 @@ pub fn apply(cfg: &mut Config, text: &str) {
 fn luminance(c: Rgba) -> f32 {
     let lin = |v: u8| {
         let v = f32::from(v) / 255.0;
-        if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
     };
     0.2126 * lin(c.0) + 0.7152 * lin(c.1) + 0.0722 * lin(c.2)
 }
@@ -96,7 +111,10 @@ pub fn readable_on(accent: Rgba, bg: Rgba) -> Rgba {
     let (lo, hi) = if bg_l < 0.4 {
         ((TEXT_CONTRAST * (bg_l + 0.05) - 0.05).max(MIN_FOR_INK), 1.0)
     } else {
-        (MIN_FOR_INK, ((bg_l + 0.05) / TEXT_CONTRAST - 0.05).max(MIN_FOR_INK))
+        (
+            MIN_FOR_INK,
+            ((bg_l + 0.05) / TEXT_CONTRAST - 0.05).max(MIN_FOR_INK),
+        )
     };
     let white = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
     let black = Rgba(0, 0, 0, 0xFF);
@@ -108,7 +126,10 @@ pub fn readable_on(accent: Rgba, bg: Rgba) -> Rgba {
     } else {
         return Rgba(accent.0, accent.1, accent.2, 0xFF);
     };
-    (1..=50).map(|i| mix(accent, toward, i as f32 / 50.0)).find(|c| ok(luminance(*c), lo, hi)).unwrap_or(toward)
+    (1..=50)
+        .map(|i| mix(accent, toward, i as f32 / 50.0))
+        .find(|c| ok(luminance(*c), lo, hi))
+        .unwrap_or(toward)
 }
 
 #[cfg(test)]
@@ -130,7 +151,10 @@ mod tests {
 
     #[test]
     fn a_colour_that_already_reads_is_left_alone() {
-        assert_eq!(readable_on(Rgba(0x4C, 0xC2, 0xFF, 0xFF), DARK), Rgba(0x4C, 0xC2, 0xFF, 0xFF));
+        assert_eq!(
+            readable_on(Rgba(0x4C, 0xC2, 0xFF, 0xFF), DARK),
+            Rgba(0x4C, 0xC2, 0xFF, 0xFF)
+        );
     }
 
     #[test]
@@ -154,14 +178,29 @@ mod tests {
     #[test]
     fn a_black_accent_gets_light_enough_for_ink_on_the_light_theme() {
         let out = readable_on(Rgba(0, 0, 0, 0xFF), LIGHT);
-        assert!(contrast(out, INK) >= 2.9 && contrast(out, LIGHT) >= 4.0, "{out:?}");
+        assert!(
+            contrast(out, INK) >= 2.9 && contrast(out, LIGHT) >= 4.0,
+            "{out:?}"
+        );
     }
 
     #[test]
     fn every_extreme_reads_on_every_built_in_background() {
-        let backgrounds = [DARK, LIGHT, Rgba(0, 0, 0, 0xFF), Rgba(0x2B, 0x2B, 0x2E, 0xFF), Rgba(0x0B, 0x25, 0x3B, 0xB8)];
+        let backgrounds = [
+            DARK,
+            LIGHT,
+            Rgba(0, 0, 0, 0xFF),
+            Rgba(0x2B, 0x2B, 0x2E, 0xFF),
+            Rgba(0x0B, 0x25, 0x3B, 0xB8),
+        ];
         for bg in backgrounds {
-            for c in [Rgba(0, 0, 0, 0xFF), Rgba(0xFF, 0xFF, 0xFF, 0xFF), Rgba(0xFF, 0xFF, 0, 0xFF), Rgba(0, 0, 0xA0, 0xFF), Rgba(0x80, 0x80, 0x80, 0xFF)] {
+            for c in [
+                Rgba(0, 0, 0, 0xFF),
+                Rgba(0xFF, 0xFF, 0xFF, 0xFF),
+                Rgba(0xFF, 0xFF, 0, 0xFF),
+                Rgba(0, 0, 0xA0, 0xFF),
+                Rgba(0x80, 0x80, 0x80, 0xFF),
+            ] {
                 let out = readable_on(c, bg);
                 assert!(contrast(out, bg) >= 3.9, "{c:?} on {bg:?} gave {out:?}");
             }
@@ -193,7 +232,10 @@ mod tests {
         assert!(set(Some(Rgba(0, 0x78, 0xD4, 0xFF))));
         assert!(!set(Some(Rgba(0, 0x78, 0xD4, 0xFF))));
         let cfg = parse(text).unwrap();
-        assert_eq!(cfg.themes["glass"].accent, readable_on(Rgba(0, 0x78, 0xD4, 0xFF), cfg.themes["glass"].tint));
+        assert_eq!(
+            cfg.themes["glass"].accent,
+            readable_on(Rgba(0, 0x78, 0xD4, 0xFF), cfg.themes["glass"].tint)
+        );
     }
 
     #[test]
@@ -201,7 +243,13 @@ mod tests {
         let _held = LOCK.lock().unwrap_or_else(|e| e.into_inner());
         set(Some(Rgba(0xD8, 0x3B, 0x01, 0xFF)));
         let cfg = parse("[general]\nwindows_accent = true\n").unwrap();
-        assert_ne!(cfg.themes[WALLPAPER_THEME].accent, readable_on(Rgba(0xD8, 0x3B, 0x01, 0xFF), cfg.themes[WALLPAPER_THEME].tint));
+        assert_ne!(
+            cfg.themes[WALLPAPER_THEME].accent,
+            readable_on(
+                Rgba(0xD8, 0x3B, 0x01, 0xFF),
+                cfg.themes[WALLPAPER_THEME].tint
+            )
+        );
     }
 
     /// Reads this PC's accent: it must be an opaque colour.

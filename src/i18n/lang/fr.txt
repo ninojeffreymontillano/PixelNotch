@@ -83,7 +83,6 @@ Caps Lock	Verr. Maj
 Cast	Caster
 Change	Modifier
 Changing…	Modification…
-Check for updates	Rechercher des mises à jour
 Checking the link…	Vérification du lien…
 Choose files	Choisir des fichiers
 City	Ville
@@ -218,7 +217,6 @@ Images	Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dans l'Explorateur et sur le Bureau ; les flèches passent au suivant, Espace ou Échap ferme
 In {} days	Dans {} jours
 Install	Installer
-Install and restart	Installer et redémarrer
 Install update	Installer la mise à jour
 Installed apps	Applications installées
 Installing. Windows asks for your permission for notifications…	Installation. Windows vous demande l'autorisation pour les notifications…
@@ -408,7 +406,6 @@ Preview files with Space	Aperçu des fichiers avec Espace
 Printers and scanners	Imprimantes et scanners
 Privacy and security	Confidentialité et sécurité
 Project	Projeter
-Project page	Page du projet
 Push the pointer against the edge to bring the dock back	Poussez le pointeur contre le bord pour faire revenir le dock
 Quick	Rapide
 Quick Controls	Contrôles rapides
@@ -780,7 +777,6 @@ When several apps have music, the island shows this one	Si plusieurs application
 Which assistants the AI tab shows	Les assistants que montre l'onglet IA
 Pop up when Windows' banners are off	Afficher les alertes même sans bannière Windows
 Turn off an app's banners in Windows to see it only here	Désactivez les bannières de l’application dans Windows pour voir ses alertes uniquement dans l’îlot
-Support PixelNotch	Soutenir PixelNotch
 Start on the dock	Démarrer sur le dock
 Off: it opens a new window, as on Windows' taskbar	Désactivé : il ouvre une nouvelle fenêtre, comme sur la barre des tâches de Windows
 Off: the Windows key still opens Start	Désactivé : la touche Windows ouvre toujours Démarrer
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	Cela remplace vos param
 The backup couldn't be saved.	La sauvegarde n’a pas pu être enregistrée.
 This is no PixelNotch backup, or it is damaged.	Ce n’est pas une sauvegarde PixelNotch, ou elle est endommagée.
 The backup couldn't be restored. Nothing was changed.	La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié.
-What's new	Nouveautés
-Everything that changed in each version	Tout ce qui a changé dans chaque version
 Back	Retour
 Light under the pointer	Lumière sous le pointeur
 The light square behind the icon you point at	Le carré clair derrière l'icône pointée
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	Choisissez une couleur pastel pour la date du bureau
-Choose how the desktop date looks	Choisissez l?apparence de la date sur le bureau
-Date widget colour	Couleur du widget de date
-Date widget design	Style du widget de date
-Digital	Num?rique
-Editorial	?ditorial
-Pastel lavender	Lavande pastel
-Pastel mint	Menthe pastel
-Pastel peach	P?che pastel
-Pastel rose	Rose pastel
-Pastel sky	Bleu ciel pastel
-Drag to reposition; drag an edge to resize	Faites glisser pour d?placer ; tirez un bord pour redimensionner
-Desktop date format	Format de date du bureau
-Choose the format of the date line	Choisissez le format de la ligne de date
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

@@ -84,7 +84,6 @@ Caps Lock	Caps Lock
 Cast	Yayınla
 Change	Değiştir
 Changing…	Değiştiriliyor…
-Check for updates	Güncellemeleri denetle
 Checking the link…	Bağlantı denetleniyor…
 Choose files	Dosya seçin
 City	Şehir
@@ -226,7 +225,6 @@ Images	Resimler
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dosya Gezgini'nde ve masaüstünde; ok tuşlarıyla ilerlenir, Space veya Esc kapatır
 In {} days	{} gün sonra
 Install	Yükle
-Install and restart	Yükle ve yeniden başlat
 Install update	Güncellemeyi yükle
 Installed apps	Yüklü uygulamalar
 Installing. Windows asks for your permission for notifications…	Yükleniyor. Windows bildirimler için izninizi istiyor…
@@ -427,7 +425,6 @@ Preview files with Space	Space ile dosya önizleme
 Printers and scanners	Yazıcılar ve tarayıcılar
 Privacy and security	Gizlilik ve güvenlik
 Project	Yansıt
-Project page	Proje sayfası
 Push the pointer against the edge to bring the dock back	Dock'u geri getirmek için işaretçiyi kenara doğru itin
 Quick	Hızlı
 Quick Controls	Hızlı Denetimler
@@ -780,7 +777,6 @@ View account	Hesabı görüntüle
 View my benefits	Avantajlarımı görüntüle
 What you open here is kept for next time	Burada açtıkların bir dahaki sefere saklanır
 With the Windows key too	Windows tuşuyla da
-Support PixelNotch	PixelNotch'ü destekle
 Start on the dock	Dock'ta Başlat
 Off: it opens a new window, as on Windows' taskbar	Kapalı: Windows görev çubuğundaki gibi yeni bir pencere açar
 Off: the Windows key still opens Start	Kapalı: Windows tuşu Başlat'ı yine açar
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	Ayarlarınızın, notla
 The backup couldn't be saved.	Yedek kaydedilemedi.
 This is no PixelNotch backup, or it is damaged.	Bu bir PixelNotch yedeği değil ya da bozuk.
 The backup couldn't be restored. Nothing was changed.	Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.
-What's new	Yenilikler
-Everything that changed in each version	Her sürümde değişen her şey
 Back	Geri
 Light under the pointer	İşaretçinin altındaki ışık
 The light square behind the icon you point at	İşaret ettiğiniz simgenin arkasındaki açık renkli kare
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	Masa?st? tarihi i?in pastel bir renk se?in
-Choose how the desktop date looks	Masa?st? tarihinin g?r?n?m?n? se?in
-Date widget colour	Masa?st? tarih bile?eni rengi
-Date widget design	Masa?st? tarih bile?eni tasar?m?
-Digital	Dijital
-Editorial	Editoryal
-Pastel lavender	Pastel lavanta
-Pastel mint	Pastel nane
-Pastel peach	Pastel ?eftali
-Pastel rose	Pastel g?l
-Pastel sky	Pastel g?ky?z?
-Drag to reposition; drag an edge to resize	Ta??mak i?in s?r?kleyin; boyutland?rmak i?in kenar? s?r?kleyin
-Desktop date format	Masa?st? tarih bi?imi
-Choose the format of the date line	Tarih sat?r?n?n bi?imini se?in
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

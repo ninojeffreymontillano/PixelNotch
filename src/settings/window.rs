@@ -38,8 +38,6 @@ use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{SaveError, toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
-use super::notes::{self, Release};
-use super::notes_view::{self, NotesHit};
 use super::tray::{self, TrayApp, TrayHit};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, needs, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, ink, lit};
@@ -84,9 +82,6 @@ const NAV_X: f32 = 8.0;
 const NAV_ICON: f32 = 16.0;
 const NAV_BAR_W: f32 = 3.0;
 const NAV_BAR_H: f32 = 16.0;
-/// The Support link's gap from the sidebar's foot, and its heart's colour.
-const SUPPORT_FOOT: f32 = 16.0;
-const SUPPORT_PINK: Rgba = Rgba(0xE0, 0x4F, 0x8A, 0xFF);
 /// The island preview at the top of Appearance.
 const PREVIEW_H: f32 = 122.0;
 /// Windows' message when the pointer leaves the window.
@@ -135,17 +130,6 @@ enum Hit {
     ChooseBackup,
     Restore,
     ForgetBackup,
-    Project,
-    Support,
-    Channel,
-    Discord,
-    CheckUpdate,
-    InstallUpdate,
-    /// Open What's new, on the newest version.
-    WhatsNew,
-    Notes(NotesHit),
-    /// From What's new back to Data & about.
-    NotesBack,
     Cal(CalHit),
     Apps(AppsHit),
     Tray(TrayHit),
@@ -200,12 +184,6 @@ struct View {
     size: (f32, f32),
     /// The switch flipped last: its table, key, the side it went to, and when.
     flip: Option<(&'static str, &'static str, bool, Instant)>,
-    /// What's new is open, on this version (its place in `releases`).
-    notes: Option<usize>,
-    /// The versions' notes, read while What's new is open.
-    releases: Vec<Release>,
-    /// How tall What's new was drawn, for its scrolling.
-    notes_h: Cell<f32>,
     /// The icons by the clock, as last looked at.
     tray: Vec<TrayApp>,
 }
@@ -433,7 +411,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, tray: Vec::new() },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -685,7 +663,6 @@ impl Win {
         };
         match hit {
             Hit::Nav(i) => {
-                self.view.close_notes();
                 self.view.page = i;
                 self.view.scroll = 0.0;
                 self.view.apps_said = None;
@@ -742,22 +719,6 @@ impl Win {
                 }
             }
             Hit::ForgetBackup => backup::forget(),
-            Hit::WhatsNew => {
-                self.view.releases = notes::releases();
-                self.view.notes = Some(0);
-                self.view.scroll = 0.0;
-            }
-            Hit::Notes(NotesHit::Version(i)) => {
-                self.view.notes = Some(i);
-                self.view.scroll = 0.0;
-            }
-            Hit::NotesBack => self.view.close_notes(),
-            Hit::Project => shell_open(crate::update::PAGE),
-            Hit::Support => shell_open(crate::update::SPONSOR),
-            Hit::Channel => shell_open(crate::update::CHANNEL),
-            Hit::Discord => shell_open(crate::update::DISCORD),
-            Hit::CheckUpdate => crate::update::check_now(),
-            Hit::InstallUpdate => crate::update::ask_install(),
             Hit::Slider(i, track) => {
                 unsafe {
                     SetCapture(self.hwnd);
@@ -901,61 +862,18 @@ impl View {
         if backdrop {
             p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, if widgets::is_light() { SOLID_LIGHT } else { SOLID });
         }
-        self.draw_sidebar(p, h, hits);
+        self.draw_sidebar(p, hits);
         let area = RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h };
-        match self.notes {
-            Some(shown) => self.draw_notes(p, area, shown, hits),
-            None => self.draw_page(p, area, hits),
-        }
+        self.draw_page(p, area, hits);
     }
 
-    /// What's new: its title and Back, then the versions and one's notes.
-    fn draw_notes(&self, p: &mut Painter, area: RectF, shown: usize, hits: &mut Vec<(RectF, Hit)>) {
-        let (x, w) = (area.x + PAD, self.content_w());
-        let title = TextStyle { size: 28.0, weight: 600, color: ink(), ..TextStyle::default() };
-        p.text(tr("What's new"), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
-        let sub = TextStyle { size: 13.0, color: faint(0xA8), ..TextStyle::default() };
-        p.text(tr("Everything that changed in each version"), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
-        let back = tr("Back");
-        let b = widgets::button(p, &self.ptr, x + w - widgets::button_w(p, back), TITLE_Y + 4.0, back);
-        hits.push((b, Hit::NotesBack));
-        let view = RectF { x: area.x, y: TOP, w: area.w, h: area.h - TOP };
-        if self.scroll > 0.0 {
-            widgets::hairline(p, area.x, TOP - 1.0, area.w);
-        }
-        p.push_clip(view);
-        let mut got = Vec::new();
-        let used = notes_view::draw(p, &self.ptr, x, TOP - self.scroll, w, &self.releases, shown, &mut got);
-        p.pop_clip();
-        self.notes_h.set(used);
-        let shows = |r: RectF| r.y + r.h > view.y && r.y < view.y + view.h;
-        hits.extend(got.into_iter().filter(|(r, _)| shows(*r)).map(|(r, h)| (r, Hit::Notes(h))));
-    }
-
-    /// Back from What's new to the page it was opened from.
-    fn close_notes(&mut self) {
-        self.notes = None;
-        self.releases = Vec::new();
-        self.notes_h.set(0.0);
-        self.scroll = 0.0;
-    }
-
-    fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
+    fn draw_sidebar(&self, p: &mut Painter, hits: &mut Vec<(RectF, Hit)>) {
         draw_brand(p);
         for (i, page) in self.pages.iter().enumerate() {
             let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
         }
-        if let Some(r) = support_spot(h, self.pages.len()) {
-            self.draw_support(p, r);
-            hits.push((r, Hit::Support));
-        }
-    }
-
-    /// The sidebar's Support link: a heart and its words, lit on hover.
-    fn draw_support(&self, p: &mut Painter, r: RectF) {
-        nav_item(p, r, self.ptr.look(r), false, SUPPORT_PINK, '\u{EB52}', tr("Support PixelNotch"));
     }
 
     /// One page in the sidebar: its icon in its colour and its name, on a
@@ -990,10 +908,6 @@ impl View {
     /// Keeps the page's scroll within its content.
     fn clamp_scroll(&mut self) {
         let view_h = self.size.1 - TOP;
-        if self.notes.is_some() {
-            self.scroll = self.scroll.clamp(0.0, (self.notes_h.get() - view_h + BOTTOM_ROOM).max(0.0));
-            return;
-        }
         let page = &self.pages[self.page];
         let (_, rows) = stack(&self.row_heights(), &cards(&page.rows));
         let total = Self::preview_room(page) + rows;
@@ -1123,7 +1037,7 @@ impl View {
             }
             Control::DataFolder => draw_data(p, &self.ptr, r, hits),
             Control::Backup => draw_backup(p, &self.ptr, r, &backup::state(), hits),
-            Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
+            Control::Updates => draw_updates(p, r, &crate::update::status()),
             Control::Language => self.draw_languages(p, r, hits),
             Control::Calendars => {
                 let mut cal = Vec::new();
@@ -1254,14 +1168,6 @@ impl View {
 }
 
 /// A tiny island as the logo, the app's name and "Settings".
-/// Where the Support link sits: at the sidebar's foot, when that is
-/// clear of the pages above it; otherwise only the About card has it.
-fn support_spot(h: f32, pages: usize) -> Option<RectF> {
-    let y = h - SUPPORT_FOOT - NAV_H;
-    let below_pages = NAV_TOP + pages as f32 * NAV_STEP;
-    (y >= below_pages).then_some(RectF { x: NAV_X, y, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H })
-}
-
 /// A sidebar line, as Windows' navigation draws it: lit under the pointer;
 /// when chosen, on a lighter layer with a short accent bar at its start.
 fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph: char, name: &str) {
@@ -1369,10 +1275,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
         Control::Backup => if backup_words(&backup::state()).is_some() { 134.0 } else { 108.0 },
-        Control::Updates => {
-            let rows = button_rows(&update_buttons(&crate::update::status()).map(|(label, _)| label), w - 2.0 * INSET).last().map_or(0, |last| *last);
-            112.0 + rows as f32 * BUTTON_ROW
-        }
+        Control::Updates => 76.0,
         Control::Calendars => calendars::height(feeds::feeds().len()),
         Control::Language => language_height(w),
         _ if r.desc.is_empty() => ROW_H,
@@ -1439,67 +1342,23 @@ fn draw_backup(p: &mut Painter, ptr: &Pointer, r: RectF, s: &backup::State, hits
     }
 }
 
-/// Where things stand (if there is anything to say), and what the button is for.
-fn update_words(s: &Status) -> (Option<String>, &'static str, Hit) {
-    let check = |words: &str| ((!words.is_empty()).then(|| words.to_string()), tr("Check for updates"), Hit::CheckUpdate);
+/// What the update status card says, without any update or external links.
+fn update_words(s: &Status) -> Option<String> {
     match s {
-        Status::Unknown if crate::store::STORE => check(tr("Updates come from the Microsoft Store")),
-        Status::Unknown => check(""),
-        Status::Looking => check(tr("Looking…")),
-        Status::Latest => check(tr("This is the newest")),
-        Status::Trouble => check(tr("GitHub couldn't be asked")),
-        Status::Ready(o) => (Some(trf("{} is ready", &[&o.version])), tr("Install and restart"), Hit::InstallUpdate),
+        Status::Unknown if crate::store::STORE => Some(tr("Updates come from the Microsoft Store").to_string()),
+        Status::Unknown => None,
+        Status::Looking => Some(tr("Looking…").to_string()),
+        Status::Latest => Some(tr("This is the newest").to_string()),
+        Status::Trouble => Some(tr("GitHub couldn't be asked").to_string()),
+        Status::Ready(o) => Some(trf("{} is ready", &[&o.version])),
     }
 }
 
-fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits: &mut Vec<(RectF, Hit)>) {
-    let (words, ..) = update_words(status);
+fn draw_updates(p: &mut Painter, r: RectF, status: &Status) {
     let st = TextStyle { size: 12.0, color: faint(0xD8), ..TextStyle::default() };
     let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
-    let line = match words {
-        Some(w) => format!("{version} · {w}"),
-        None => version,
-    };
+    let line = update_words(status).map_or(version.clone(), |words| format!("{version} · {words}"));
     p.text(&line, RectF { x: r.x + INSET, y: r.y + 40.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
-    let all = update_buttons(status);
-    let rows = button_rows(&all.each_ref().map(|(label, _)| *label), r.w - 2.0 * INSET);
-    let mut x = r.x + INSET;
-    for (i, (label, hit)) in all.into_iter().enumerate() {
-        if i > 0 && rows[i] != rows[i - 1] {
-            x = r.x + INSET;
-        }
-        let b = widgets::button(p, ptr, x, r.y + 68.0 + rows[i] as f32 * BUTTON_ROW, label);
-        hits.push((b, hit));
-        x += b.w + BUTTON_GAP;
-    }
-}
-
-const BUTTON_GAP: f32 = 10.0;
-/// From one line of buttons to the next.
-const BUTTON_ROW: f32 = 40.0;
-
-/// The buttons under the version.
-fn update_buttons(status: &Status) -> [(&'static str, Hit); 6] {
-    let (_, label, hit) = update_words(status);
-    [(label, hit), (tr("What's new"), Hit::WhatsNew), (tr("Project page"), Hit::Project), ("YouTube", Hit::Channel), ("Discord", Hit::Discord), (tr("Support PixelNotch"), Hit::Support)]
-}
-
-/// Which line each button goes on in a card `w` wide. The widths are
-/// estimates on the large side, so none reaches past the card.
-fn button_rows(labels: &[&str], w: f32) -> Vec<usize> {
-    let width = |s: &str| 40.0 + s.chars().map(|c| if c as u32 >= 0x2E80 { 13.5 } else { 7.5 }).sum::<f32>();
-    let (mut x, mut row) = (0.0, 0);
-    labels
-        .iter()
-        .map(|s| {
-            let b = width(s);
-            if x > 0.0 && x + b > w {
-                (x, row) = (0.0, row + 1);
-            }
-            x += b + BUTTON_GAP;
-            row
-        })
-        .collect()
 }
 
 /// What a theme card says: the built-in ones in the current language,
@@ -1577,7 +1436,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None, tray: Vec::new() };
         v.clamp_scroll();
         v
     }
@@ -1589,15 +1448,6 @@ mod tests {
     }
 
     #[test]
-    fn support_sits_at_the_sidebar_foot_only_when_it_fits_under_the_pages() {
-        let n = pages().len();
-        let r = support_spot(H, n).expect("room at the first size");
-        assert!(r.y >= NAV_TOP + n as f32 * NAV_STEP, "under the last page");
-        assert!(r.y + r.h <= H, "inside the window");
-        assert_eq!(support_spot(NAV_TOP + n as f32 * NAV_STEP, n), None, "no room, no link");
-    }
-
-    #[test]
     fn every_page_draws_inside_the_window() {
         for page in pages() {
             let hits = drawn("settings-any", &view(page.title, Pointer::default()));
@@ -1606,6 +1456,34 @@ mod tests {
                 assert!(r.x >= 0.0 && r.x + r.w <= W && r.y + r.h > 0.0, "{}: {h:?} at {r:?}", page.title);
             }
         }
+    }
+
+    #[test]
+    fn sidebar_contains_only_settings_pages() {
+        let v = view("General", Pointer::default());
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("settings-sidebar", W as u32, H as u32, |p| {
+            v.draw_sidebar(p, &mut hits)
+        });
+        assert_eq!(hits.len(), v.pages.len());
+        assert!(hits.iter().all(|(_, hit)| matches!(hit, Hit::Nav(_))));
+    }
+
+    #[test]
+    fn updates_card_has_no_action_buttons() {
+        let v = view("Data & about", Pointer::default());
+        let (index, row) = v.pages[v.page]
+            .rows
+            .iter()
+            .enumerate()
+            .find(|(_, row)| matches!(row.control, Control::Updates))
+            .expect("Updates card");
+        let h = v.row_height(row);
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("settings-updates", W as u32, h as u32, |p| {
+            v.draw_row(p, RectF { x: 0.0, y: 0.0, w: v.content_w(), h }, index, row, &mut hits)
+        });
+        assert!(hits.is_empty(), "the update status is informational only");
     }
 
     #[test]
@@ -1639,33 +1517,6 @@ mod tests {
         // A press on Chat brings it back, and nothing is kept for it any more.
         let Hit::Tray(h) = &hits[0].1 else { panic!("{:?}", hits[0].1) };
         assert_eq!(h.lists(&v.cfg.taskbar), (vec!["vpn.exe|1".to_string()], vec![]));
-    }
-
-    #[test]
-    fn whats_new_shows_one_version_at_a_time_and_goes_back() {
-        let mut v = view("Data & about", Pointer::default());
-        let hits = drawn("settings-data", &v);
-        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::WhatsNew)), "the button is in Updates");
-        v.releases = notes::releases();
-        v.notes = Some(0);
-        let hits = drawn("settings-whats-new", &v);
-        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::NotesBack)));
-        let chips = hits.iter().filter(|(_, h)| matches!(h, Hit::Notes(_))).count();
-        assert_eq!(chips, v.releases.len(), "a chip for every version");
-        for (r, h) in &hits {
-            assert!(r.x >= 0.0 && r.x + r.w <= W, "{h:?} at {r:?}");
-        }
-        assert!(v.notes_h.get() > H, "the newest notes are longer than the window: {}", v.notes_h.get());
-        // Scrolled to the end, and no further.
-        v.scroll = 1.0e6;
-        v.clamp_scroll();
-        assert!((v.scroll - (v.notes_h.get() - (H - TOP) + BOTTOM_ROOM)).abs() < 0.5, "{}", v.scroll);
-        drawn("settings-whats-new-end", &v);
-        v.notes = Some(v.releases.len() - 1);
-        v.scroll = 0.0;
-        drawn("settings-whats-new-oldest", &v);
-        v.close_notes();
-        assert!(v.notes.is_none() && v.releases.is_empty());
     }
 
     #[test]
@@ -1736,35 +1587,6 @@ mod tests {
         set(Lang::En);
     }
 
-    /// Run alone with NP_SHOTS set: it changes the app's language.
-    #[test]
-    #[ignore = "pictures to look at"]
-    fn picture_whats_new_light_and_hebrew() {
-        use crate::i18n::{Lang, set};
-        for (lang, name) in [(Lang::En, "en"), (Lang::He, "he")] {
-            set(lang);
-            for (theme, light) in [("dark", false), ("light", true)] {
-                widgets::set_light(light);
-                let mut v = view("Data & about", Pointer::default());
-                if light {
-                    v.cfg = config::parse("theme = \"light\"").expect("config");
-                }
-                v.releases = notes::releases();
-                v.notes = Some(0);
-                let mut hits = Vec::new();
-                let accent = widgets::window_accent(v.cfg.active_theme().accent);
-                crate::ui::painter::shot::take(&format!("whats-new-{name}-{theme}"), W as u32, H as u32, |p| {
-                    let t = Theme { text: ink(), subtext: faint(0x9E), accent, ..Theme::default() };
-                    let t: &'static Theme = Box::leak(Box::new(t));
-                    p.theme = t;
-                    v.draw(p, true, &mut hits);
-                });
-            }
-        }
-        widgets::set_light(false);
-        set(Lang::En);
-    }
-
     #[test]
     #[ignore = "pictures to look at"]
     fn picture_settings_about() {
@@ -1815,14 +1637,6 @@ mod tests {
         narrow.size = (MIN_W, MIN_H - 32.0);
         let mut hits = Vec::new();
         crate::ui::painter::shot::take("settings-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, true, &mut hits));
-    }
-
-    #[test]
-    fn buttons_that_dont_fit_go_on_the_next_line() {
-        let labels = ["Check for updates", "Project page", "YouTube", "Support PixelNotch"];
-        assert_eq!(button_rows(&labels, 900.0), [0, 0, 0, 0]);
-        assert_eq!(button_rows(&labels, 460.0), [0, 0, 0, 1]);
-        assert_eq!(button_rows(&labels, 10.0), [0, 1, 2, 3], "one a line at worst, never an empty line");
     }
 
     #[test]

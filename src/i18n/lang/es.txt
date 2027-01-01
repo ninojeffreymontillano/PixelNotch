@@ -83,7 +83,6 @@ Caps Lock	Bloq Mayús
 Cast	Transmitir
 Change	Cambiar
 Changing…	Cambiando…
-Check for updates	Buscar actualizaciones
 Checking the link…	Comprobando el vínculo…
 Choose files	Elegir archivos
 City	Ciudad
@@ -218,7 +217,6 @@ Images	Imágenes
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	En el Explorador y el escritorio; las flechas avanzan, Espacio o Esc cierra
 In {} days	En {} días
 Install	Instalar
-Install and restart	Instalar y reiniciar
 Install update	Instalar actualización
 Installed apps	Aplicaciones instaladas
 Installing. Windows asks for your permission for notifications…	Instalando. Windows te pide permiso para las notificaciones…
@@ -408,7 +406,6 @@ Preview files with Space	Vista previa de archivos con Espacio
 Printers and scanners	Impresoras y escáneres
 Privacy and security	Privacidad y seguridad
 Project	Proyectar
-Project page	Página del proyecto
 Push the pointer against the edge to bring the dock back	Empuja el puntero contra el borde para que vuelva el dock
 Quick	Rápida
 Quick Controls	Controles rápidos
@@ -780,7 +777,6 @@ When several apps have music, the island shows this one	Si varias apps reproduce
 Which assistants the AI tab shows	Qué asistentes muestra la pestaña IA
 Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
 Turn off an app's banners in Windows to see it only here	Desactiva los banners de la app en Windows para ver sus avisos solo en la isla
-Support PixelNotch	Apoyar PixelNotch
 Start on the dock	Inicio en el dock
 Off: it opens a new window, as on Windows' taskbar	Desactivado: abre una ventana nueva, como en la barra de tareas de Windows
 Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	Esto reemplaza tu confi
 The backup couldn't be saved.	No se pudo guardar la copia de seguridad.
 This is no PixelNotch backup, or it is damaged.	No es una copia de seguridad de PixelNotch, o está dañada.
 The backup couldn't be restored. Nothing was changed.	No se pudo restaurar la copia de seguridad. No se ha cambiado nada.
-What's new	Novedades
-Everything that changed in each version	Todo lo que cambió en cada versión
 Back	Atrás
 Light under the pointer	Luz bajo el puntero
 The light square behind the icon you point at	El cuadrado claro detrás del icono que señalas
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	Elige un color pastel para la fecha del escritorio
-Choose how the desktop date looks	Elige el aspecto de la fecha del escritorio
-Date widget colour	Color del widget de fecha
-Date widget design	Dise?o del widget de fecha
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
 Digital	Digital
 Editorial	Editorial
-Pastel lavender	Lavanda pastel
-Pastel mint	Menta pastel
-Pastel peach	Melocot?n pastel
-Pastel rose	Rosa pastel
-Pastel sky	Azul cielo pastel
-Drag to reposition; drag an edge to resize	Arrastra para mover y un borde para cambiar el tama?o
-Desktop date format	Formato de fecha del escritorio
-Choose the format of the date line	Elige el formato de la l?nea de fecha
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

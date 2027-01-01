@@ -36,36 +36,40 @@ impl Seen {
 
     /// Whether it has been written, made or removed since it was last asked.
     fn changed(&mut self) -> bool {
-        let now = std::fs::metadata(&self.file).ok().and_then(|m| Some((m.modified().ok()?, m.len())));
+        let now = std::fs::metadata(&self.file)
+            .ok()
+            .and_then(|m| Some((m.modified().ok()?, m.len())));
         std::mem::replace(&mut self.last, now) != now
     }
 }
 
 pub fn spawn(dir: PathBuf, tx: EventSender) {
-    let spawned = std::thread::Builder::new().name("config-watch".into()).spawn(move || unsafe {
-        let handle = match FindFirstChangeNotificationW(
-            &HSTRING::from(dir.as_os_str()),
-            false,
-            FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME,
-        ) {
-            Ok(h) => h,
-            Err(e) => {
-                log::debug(&format!("config watch unavailable: {e}"));
-                return;
+    let spawned = std::thread::Builder::new()
+        .name("config-watch".into())
+        .spawn(move || unsafe {
+            let handle = match FindFirstChangeNotificationW(
+                &HSTRING::from(dir.as_os_str()),
+                false,
+                FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME,
+            ) {
+                Ok(h) => h,
+                Err(e) => {
+                    log::debug(&format!("config watch unavailable: {e}"));
+                    return;
+                }
+            };
+            let mut config = Seen::new(dir.join("config.toml"));
+            while WaitForSingleObject(handle, INFINITE) == WAIT_OBJECT_0 {
+                std::thread::sleep(DEBOUNCE);
+                if config.changed() {
+                    tx.send(AppEvent::ConfigChanged);
+                }
+                if FindNextChangeNotification(handle).is_err() {
+                    break;
+                }
             }
-        };
-        let mut config = Seen::new(dir.join("config.toml"));
-        while WaitForSingleObject(handle, INFINITE) == WAIT_OBJECT_0 {
-            std::thread::sleep(DEBOUNCE);
-            if config.changed() {
-                tx.send(AppEvent::ConfigChanged);
-            }
-            if FindNextChangeNotification(handle).is_err() {
-                break;
-            }
-        }
-        let _ = FindCloseChangeNotification(handle);
-    });
+            let _ = FindCloseChangeNotification(handle);
+        });
     if let Err(e) = spawned {
         log::debug(&format!("config watch thread failed: {e}"));
     }

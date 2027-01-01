@@ -70,7 +70,6 @@ Caps Lock	Caps Lock
 Cast	העברה
 Change	שנה
 Changing…	משנה…
-Check for updates	בדוק אם יש עדכונים
 Checking the link…	בודק את הקישור…
 Choose files	בחר קבצים
 City	עיר
@@ -229,7 +228,6 @@ Images	תמונות
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	בסייר הקבצים ובשולחן העבודה; מקשי החצים עוברים הלאה, רווח או Esc סוגרים
 In {} days	בעוד {} ימים
 Install	התקן
-Install and restart	התקן והפעל מחדש
 Install update	התקן עדכון
 Installed apps	יישומים מותקנים
 Installing. Windows asks for your permission for notifications…	מתקין. Windows מבקש את הרשאתך להודעות…
@@ -458,7 +456,6 @@ Printers and scanners	מדפסות וסורקים
 Privacy and security	פרטיות ואבטחה
 Programs and Features	תוכניות ותכונות
 Project	הקרנה
-Project page	דף הפרויקט
 Push the pointer against the edge to bring the dock back	דחוף את המצביע אל הקצה כדי להחזיר את תחנת העגינה
 Quick	מהיר
 Quick Controls	פקדים מהירים
@@ -578,7 +575,6 @@ Sticky keys aren't available	מקשים דביקים אינם זמינים
 Stopped; the rest wasn't converted	נעצר; השאר לא הומר
 Storage	אחסון
 Sunset	שקיעה
-Support PixelNotch	תמוך ב-PixelNotch
 Synced lyrics	מילים מסונכרנות
 System properties	מאפייני מערכת
 Tabs	כרטיסיות
@@ -822,8 +818,6 @@ This replaces your settings, notes, tasks and reminders.	הפעולה מחליפ
 The backup couldn't be saved.	לא ניתן היה לשמור את הגיבוי.
 This is no PixelNotch backup, or it is damaged.	זה אינו גיבוי של PixelNotch, או שהוא פגום.
 The backup couldn't be restored. Nothing was changed.	לא ניתן היה לשחזר את הגיבוי. דבר לא השתנה.
-What's new	מה חדש
-Everything that changed in each version	כל מה שהשתנה בכל גרסה
 Back	חזרה
 Light under the pointer	אור מתחת למצביע
 The light square behind the icon you point at	הריבוע הבהיר מאחורי הסמל שמצביעים עליו
@@ -854,17 +848,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	???? ??? ???? ?????? ?????? ??????
-Choose how the desktop date looks	???? ?? ???? ?????? ?????? ??????
-Date widget colour	??? ??????? ??????
-Date widget design	????? ??????? ??????
-Digital	???????
-Editorial	??????
-Pastel lavender	????? ?????
-Pastel mint	???? ??????
-Pastel peach	????? ?????
-Pastel rose	???? ?????
-Pastel sky	???? ?????
-Drag to reposition; drag an edge to resize	???? ??? ?????; ???? ??? ??? ????? ????
-Desktop date format	????? ????? ?????? ??????
-Choose the format of the date line	???? ?? ????? ???? ??????
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

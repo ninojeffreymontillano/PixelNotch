@@ -1177,6 +1177,11 @@ pub fn pages() -> Vec<Page> {
                     }),
                 ),
                 row(
+                    k!("Fix date widget position"),
+                    k!("Lock its position and size; turn off to move or resize it"),
+                    toggle("calendar", "date_widget_fixed", |c| c.calendar.date_widget_fixed),
+                ),
+                row(
                     k!("Desktop date format"),
                     k!("Choose the format of the date line"),
                     Control::Choice {

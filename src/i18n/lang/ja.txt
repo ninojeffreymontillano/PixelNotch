@@ -83,7 +83,6 @@ Caps Lock	Caps Lock
 Cast	キャスト
 Change	変更
 Changing…	変更中…
-Check for updates	更新の確認
 Checking the link…	リンクを確認中…
 Choose files	ファイルを選択
 City	都市
@@ -218,7 +217,6 @@ Images	画像
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	エクスプローラーとデスクトップで。矢印キーで次へ、Space または Esc で閉じる
 In {} days	{} 日後
 Install	インストール
-Install and restart	インストールして再起動
 Install update	更新をインストール
 Installed apps	インストールされているアプリ
 Installing. Windows asks for your permission for notifications…	インストール中です。Windows から通知の許可を求められます…
@@ -408,7 +406,6 @@ Preview files with Space	Space でファイルをプレビュー
 Printers and scanners	プリンターとスキャナー
 Privacy and security	プライバシーとセキュリティ
 Project	投影
-Project page	プロジェクト ページ
 Push the pointer against the edge to bring the dock back	ポインターを端に押し当てるとドックが戻ります
 Quick	速い
 Quick Controls	クイック コントロール
@@ -780,7 +777,6 @@ When several apps have music, the island shows this one	複数のアプリで音
 Which assistants the AI tab shows	AI タブに表示するアシスタント
 Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
 Turn off an app's banners in Windows to see it only here	通知をアイランドだけに表示するには、Windows でそのアプリの通知バナーをオフにします
-Support PixelNotch	PixelNotch を支援
 Start on the dock	ドックにスタート
 Off: it opens a new window, as on Windows' taskbar	オフ: Windows のタスクバーのように新しいウィンドウを開きます
 Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	現在の設定、メ�
 The backup couldn't be saved.	バックアップを保存できませんでした。
 This is no PixelNotch backup, or it is damaged.	PixelNotch のバックアップではないか、壊れています。
 The backup couldn't be restored. Nothing was changed.	バックアップを復元できませんでした。何も変更されていません。
-What's new	新機能
-Everything that changed in each version	各バージョンで変わったこと
 Back	戻る
 Light under the pointer	ポインターの下の光
 The light square behind the icon you point at	ポインターを合わせたアイコンの後ろの明るい四角
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	??????????????????????
-Choose how the desktop date looks	?????????????????
-Date widget colour	????????????????
-Date widget design	???????????????????
-Digital	????
-Editorial	???????
-Pastel lavender	?????????
-Pastel mint	???????
-Pastel peach	???????
-Pastel rose	???????
-Pastel sky	???????
-Drag to reposition; drag an edge to resize	???????????????????????
-Desktop date format	???????????
-Choose the format of the date line	?????????
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it

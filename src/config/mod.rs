@@ -539,6 +539,8 @@ pub struct CalendarCfg {
     pub widget_y: i32,
     /// A movable desktop date window.
     pub desktop_date_widget: bool,
+    /// Keep the desktop date widget fixed in place and size.
+    pub date_widget_fixed: bool,
     pub date_format: DateFormat,
     pub date_widget_style: DateWidgetStyle,
     pub date_widget_color: DateWidgetColor,
@@ -556,6 +558,7 @@ impl Default for CalendarCfg {
             widget_x: 100,
             widget_y: 100,
             desktop_date_widget: false,
+            date_widget_fixed: false,
             date_format: DateFormat::Full,
             date_widget_style: DateWidgetStyle::Reference,
             date_widget_color: DateWidgetColor::Rose,
@@ -1395,11 +1398,12 @@ mod tests {
     #[test]
     fn desktop_date_appearance_is_configurable() {
         let cfg = parse(
-            "[calendar]\ndate_widget_style = \"digital\"\ndate_widget_color = \"mint\"",
+            "[calendar]\ndate_widget_style = \"digital\"\ndate_widget_color = \"mint\"\ndate_widget_fixed = true",
         )
         .unwrap();
         assert_eq!(cfg.calendar.date_widget_style, DateWidgetStyle::Digital);
         assert_eq!(cfg.calendar.date_widget_color, DateWidgetColor::Mint);
+        assert!(cfg.calendar.date_widget_fixed);
     }
 
     #[test]

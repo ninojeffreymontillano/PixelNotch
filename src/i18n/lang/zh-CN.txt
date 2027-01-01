@@ -83,7 +83,6 @@ Caps Lock	大写锁定
 Cast	投放
 Change	更改
 Changing…	正在更改…
-Check for updates	检查更新
 Checking the link…	正在检查链接…
 Choose files	选择文件
 City	城市
@@ -218,7 +217,6 @@ Images	图片
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	在文件资源管理器和桌面中；方向键切换，空格键或 Esc 关闭
 In {} days	{} 天后
 Install	安装
-Install and restart	安装并重启
 Install update	安装更新
 Installed apps	已安装的应用
 Installing. Windows asks for your permission for notifications…	正在安装。Windows 会请求通知权限…
@@ -408,7 +406,6 @@ Preview files with Space	按空格键预览文件
 Printers and scanners	打印机和扫描仪
 Privacy and security	隐私和安全性
 Project	投影
-Project page	项目主页
 Push the pointer against the edge to bring the dock back	将指针推向边缘即可唤回程序坞
 Quick	快速
 Quick Controls	快捷控制
@@ -780,7 +777,6 @@ When several apps have music, the island shows this one	多个应用同时播放
 Which assistants the AI tab shows	AI 标签页显示哪些助手
 Pop up when Windows' banners are off	关闭 Windows 通知横幅后仍弹出提醒
 Turn off an app's banners in Windows to see it only here	在 Windows 中关闭该应用的通知横幅，即可只在灵动岛查看提醒
-Support PixelNotch	支持 PixelNotch
 Start on the dock	在程序坞上显示“开始”
 Off: it opens a new window, as on Windows' taskbar	关闭：像 Windows 任务栏一样打开新窗口
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”
@@ -821,8 +817,6 @@ This replaces your settings, notes, tasks and reminders.	这会替换你的设�
 The backup couldn't be saved.	无法保存备份。
 This is no PixelNotch backup, or it is damaged.	这不是 PixelNotch 备份，或者文件已损坏。
 The backup couldn't be restored. Nothing was changed.	无法恢复备份。没有任何更改。
-What's new	更新内容
-Everything that changed in each version	每个版本的全部更新
 Back	返回
 Light under the pointer	指针下的亮块
 The light square behind the icon you point at	指针所指图标后面的浅色方块
@@ -853,17 +847,19 @@ Month, day and year	Month, day and year
 Short numeric date	Short numeric date
 ISO date	ISO date
 Weekday only	Weekday only
-Choose a pastel colour for the desktop date	????????????
-Choose how the desktop date looks	?????????
-Date widget colour	?????????
-Date widget design	?????????
-Digital	????
-Editorial	????
-Pastel lavender	??????
-Pastel mint	?????
-Pastel peach	?????
-Pastel rose	?????
-Pastel sky	?????
-Drag to reposition; drag an edge to resize	???????????????
-Desktop date format	??????
-Choose the format of the date line	???????
+Choose a pastel colour for the desktop date	Choose a pastel colour for the desktop date
+Choose how the desktop date looks	Choose how the desktop date looks
+Date widget colour	Date widget colour
+Date widget design	Date widget design
+Digital	Digital
+Editorial	Editorial
+Pastel lavender	Pastel lavender
+Pastel mint	Pastel mint
+Pastel peach	Pastel peach
+Pastel rose	Pastel rose
+Pastel sky	Pastel sky
+Drag to reposition; drag an edge to resize	Drag to reposition; drag an edge to resize
+Desktop date format	Desktop date format
+Choose the format of the date line	Choose the format of the date line
+Fix date widget position	Fix date widget position
+Lock its position and size; turn off to move or resize it	Lock its position and size; turn off to move or resize it
