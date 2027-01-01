@@ -201,7 +201,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 Signal::Wheel | Signal::Fullscreen | Signal::Open => {
                     let _ = SendMessageW(island, message, Some(WPARAM(s as usize)), Some(LPARAM(l)));
                 }
-                Signal::Close | Signal::Toggle => {
+                Signal::Close => {
                     let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
                 }
                 _ => {
@@ -296,8 +296,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 }
                 DRAG.set(None);
                 if TWICE.take() {
-                    // The button let go after a double click: that click was
-                    // the double click's.
+                    ACTION.set(None);
                 } else {
                     match ACTION.take() {
                         Some(HeaderHit::Close) => say(Signal::Close, 0),
