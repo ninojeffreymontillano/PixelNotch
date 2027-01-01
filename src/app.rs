@@ -22,10 +22,11 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW,
-    SPI_SETDESKWALLPAPER, SW_HIDE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE,
-    SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_CHAR, WM_CLIPBOARDUPDATE,
-    WM_CLOSE, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_HOTKEY, WM_IME_COMPOSITION,
+    DefWindowProcW, GetCursorPos, GetForegroundWindow, HWND_TOPMOST, KillTimer, PostMessageW,
+    RegisterWindowMessageW, SPI_SETDESKWALLPAPER, SW_HIDE, SW_SHOWNOACTIVATE, SW_SHOWNORMAL,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow,
+    WM_CAPTURECHANGED, WM_CHAR, WM_CLIPBOARDUPDATE, WM_CLOSE, WM_DISPLAYCHANGE, WM_DPICHANGED,
+    WM_HOTKEY, WM_IME_COMPOSITION,
     WM_IME_ENDCOMPOSITION, WM_IME_REQUEST, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_KEYDOWN,
     WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEHWHEEL, WM_MOUSEMOVE, WM_MOUSEWHEEL,
     WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCHAR, WM_SYSKEYUP, WM_TIMER,
@@ -36,8 +37,8 @@ use crate::calendar::dates::Day;
 use crate::config::{self, ClockDate, Config, ConfigHolder, Dodge, FollowMode};
 use crate::events::{
     AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_FRAME,
-    WM_APP_FRONT, WM_APP_GPU_LOST, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW,
-    WM_APP_TRAY,
+    WM_APP_DROPPED_PREVIEW, WM_APP_FRONT, WM_APP_GPU_LOST, WM_APP_PICKER, WM_APP_PREVIEW,
+    WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
 };
 use crate::i18n::{tr, trf};
 use crate::layout::{
@@ -57,7 +58,7 @@ use crate::presence::{
     HoverDwell, Presence, ToggleDecision, catch_zone, closed_click_through, hover_zone,
     opens_on_hover, presence, rest_size_for, should_pin_lyrics, toggle_action, unseen,
 };
-use crate::preview::{Preview, Signal};
+use crate::preview::{Preview, Signal, content, window::PreviewWindow};
 use crate::rating::{self, Rating};
 use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
@@ -282,6 +283,7 @@ pub struct App {
     hotkeys: Hotkeys,
     refused: Refused,
     preview: Option<Preview>,
+    dropped_preview: Option<PreviewWindow>,
     picker: Option<Picker>,
     /// The screenshot waiting for the island to close is of the whole screen.
     shot_whole: bool,
@@ -1017,6 +1019,7 @@ impl App {
             hotkeys: Hotkeys::default(),
             refused: Refused::default(),
             preview: None,
+            dropped_preview: None,
             picker: None,
             shot_whole: false,
             daily_from: None,
@@ -1319,6 +1322,50 @@ impl App {
             (y - self.target_rect.top) as f32 / s,
         );
         self.with_active(|p, _| p.on_hover(x, y));
+    }
+
+    /// Opens a dropped text file in the same standalone preview window used
+    /// by the file-preview feature, without launching or executing the file.
+    fn open_dropped_preview(&mut self, path: &str) {
+        let file = match content::load_text(path) {
+            Ok(file) => file,
+            Err(e) => {
+                log::debug(&format!("dropped text preview failed for {path}: {e}"));
+                return;
+            }
+        };
+        let owner = unsafe { GetForegroundWindow() };
+        let theme = self.cfg.current.active_theme();
+        if let Some(window) = &mut self.dropped_preview {
+            if let Err(e) = window.show(file, false, owner, &self.dev, &self.text, theme) {
+                log::debug(&format!("dropped text preview failed: {e}"));
+                self.dropped_preview = None;
+            }
+            return;
+        }
+        match PreviewWindow::open(file, owner, self.hwnd(), true, &self.dev, &self.text, theme) {
+            Ok(window) => self.dropped_preview = Some(window),
+            Err(e) => log::debug(&format!("dropped text preview failed: {e}")),
+        }
+    }
+
+    fn on_dropped_preview_signal(&mut self, signal: Signal, lp: LPARAM) {
+        match signal {
+            Signal::Close | Signal::Toggle => self.dropped_preview = None,
+            Signal::Open => {
+                if let Some(window) = self.dropped_preview.take() {
+                    if !taskbar::pins::launch(&window.file().path) {
+                        log::debug("dropped text file couldn't be opened");
+                    }
+                }
+            }
+            Signal::Wheel => {
+                if let Some(window) = &mut self.dropped_preview {
+                    window.scroll(lp.0 as i32, &self.dev, &self.text, self.cfg.current.active_theme());
+                }
+            }
+            Signal::Click | Signal::Twice => {}
+        }
     }
 
     /// Opens the island on a tab; false when it can't open now.
@@ -2499,6 +2546,7 @@ impl App {
                     p.on_news(n, &self.dev, self.cfg.current.active_theme());
                 }
             }
+            AppEvent::PreviewDropped(path) => self.open_dropped_preview(&path),
             AppEvent::WallpaperColours => self.on_wallpaper_colours(),
             AppEvent::AppIcon {
                 aumid,
@@ -3468,8 +3516,16 @@ impl App {
                 None
             }
             WM_APP_PREVIEW => {
-                if let (Some(p), Some(s)) = (&mut self.preview, Signal::from_id(wparam.0)) {
-                    p.on_signal(s, lparam, &self.dev, self.cfg.current.active_theme());
+                if let Some(s) = Signal::from_id(wparam.0) {
+                    if let Some(p) = &mut self.preview {
+                        p.on_signal(s, lparam, &self.dev, self.cfg.current.active_theme());
+                    }
+                }
+                Some(LRESULT(0))
+            }
+            WM_APP_DROPPED_PREVIEW => {
+                if let Some(s) = Signal::from_id(wparam.0) {
+                    self.on_dropped_preview_signal(s, lparam);
                 }
                 Some(LRESULT(0))
             }

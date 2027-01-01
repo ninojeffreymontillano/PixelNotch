@@ -24,6 +24,13 @@ const THUMB_PX: i32 = 1024;
 const ICON_PX: i32 = 256;
 /// The start of a text is enough for a look.
 const TEXT_BYTES: u64 = 256 * 1024;
+const TEXT_EXTENSIONS: &[&str] = &[
+    "adoc", "asm", "bash", "bat", "c", "cc", "cfg", "cmd", "conf", "config", "cpp", "cs", "css",
+    "csv", "cxx", "diff", "env", "go", "h", "hpp", "htm", "html", "ini", "java", "js", "json",
+    "jsonc", "jsonl", "jsx", "log", "lua", "md", "markdown", "mjs", "mk", "patch", "php", "pl",
+    "properties", "ps1", "py", "pyw", "rb", "rs", "rst", "sass", "scss", "sh", "sql", "svg",
+    "toml", "ts", "tsx", "tsv", "txt", "xml", "xsd", "xsl", "xslt", "yaml", "yml",
+];
 /// A folder's items counted, and listed, at most.
 const FOLDER_COUNT: usize = 10_000;
 const FOLDER_ROWS: usize = 1_000;
@@ -111,6 +118,45 @@ fn elsewhere(attributes: u32) -> bool {
 
 fn ending(path: &str) -> String {
     Path::new(path).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default()
+}
+
+/// Whether a dropped file has a source or document extension we can preview
+/// as text without asking Windows to open it.
+pub fn is_text_path(path: &str) -> bool {
+    let ext = ending(path);
+    TEXT_EXTENSIONS.contains(&ext.as_str())
+}
+
+/// Reads at most the preview limit from a dropped text file.
+pub fn load_text(path: &str) -> std::io::Result<Loaded> {
+    if !is_text_path(path) {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "unsupported text-file extension"));
+    }
+    let metadata = std::fs::metadata(path)?;
+    if !metadata.is_file() || elsewhere(metadata.file_attributes()) {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "file is not available locally"));
+    }
+    let mut bytes = Vec::new();
+    File::open(path)?.take(TEXT_BYTES).read_to_end(&mut bytes)?;
+    let text = as_text(&bytes, metadata.len() > TEXT_BYTES)
+        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "file is not UTF-8 or UTF-16 text"))?;
+    let name = Path::new(path)
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| path.to_string());
+    let mut facts = vec![size_text(metadata.len())];
+    if metadata.len() > TEXT_BYTES {
+        facts.push(tr("Showing the first 256 KB").into());
+    }
+    if let Some(changed) = changed(&metadata) {
+        facts.push(changed);
+    }
+    Ok(Loaded {
+        path: path.into(),
+        name,
+        facts: facts.join("  ·  "),
+        body: Body::Text(text),
+    })
 }
 
 fn picture_body(path: &str) -> Option<(Body, (u32, u32))> {
@@ -263,6 +309,37 @@ mod tests {
         let b = "abcé".as_bytes();
         assert_eq!(as_text(&b[..4], true).as_deref(), Some("abc"));
         assert_eq!(as_text(&b[..4], false), None);
+    }
+
+    #[test]
+    fn source_and_document_extensions_are_accepted_for_text_preview() {
+        for path in ["query.sql", "Main.java", "script.py", "README.md", "data.xml", "app.config"] {
+            assert!(is_text_path(path), "{path}");
+        }
+        for path in ["image.png", "archive.zip", "document.pdf"] {
+            assert!(!is_text_path(path), "{path}");
+        }
+    }
+
+    #[test]
+    fn dropped_text_is_read_only_and_limited_to_the_preview_size() {
+        let dir = std::env::temp_dir().join(format!("np-dropped-text-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("sample.sql");
+        std::fs::write(&file, "select 1;").unwrap();
+        let loaded = load_text(&file.to_string_lossy()).unwrap();
+        assert_eq!(loaded.name, "sample.sql");
+        assert!(matches!(loaded.body, Body::Text(ref text) if text == "select 1;"));
+
+        let large = dir.join("large.md");
+        std::fs::write(&large, vec![b'a'; TEXT_BYTES as usize + 64]).unwrap();
+        let loaded = load_text(&large.to_string_lossy()).unwrap();
+        assert!(matches!(loaded.body, Body::Text(ref text) if text.len() == TEXT_BYTES as usize));
+        assert!(loaded.facts.contains("Showing the first 256 KB"));
+
+        std::fs::remove_file(file).unwrap();
+        std::fs::remove_file(large).unwrap();
+        std::fs::remove_dir(dir).unwrap();
     }
 
     #[test]

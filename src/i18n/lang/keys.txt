@@ -594,6 +594,7 @@ Show notifications
 Show the current line on the closed island while playing
 Show tray icon
 Showers
+Showing the first 256 KB
 Shown beside the time; Windows means your short date
 Shown when you have more than one; a click switches
 Shows when it's muted or in use; a click opens its settings

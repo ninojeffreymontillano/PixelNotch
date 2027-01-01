@@ -10,7 +10,7 @@ use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAtt
 use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect, GetWindowLongPtrW, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE,
+    CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_ID, GWLP_USERDATA, GetClientRect, GetWindowLongPtrW, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE,
     PostMessageW, RegisterClassExW, SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEWHEEL,
     WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
@@ -20,7 +20,7 @@ use super::Signal;
 use super::content::{Body, Item, Loaded};
 use super::handler::Shown;
 use crate::config::{Rgba, Theme};
-use crate::events::WM_APP_PREVIEW;
+use crate::events::{WM_APP_DROPPED_PREVIEW, WM_APP_PREVIEW};
 use crate::layout::RectF;
 use crate::log;
 use crate::monitors::{self, MonitorInfo};
@@ -153,7 +153,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     unsafe {
         let say = |s: Signal, l: isize| {
             let island = HWND(GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut _);
-            let _ = PostMessageW(Some(island), WM_APP_PREVIEW, WPARAM(s as usize), LPARAM(l));
+            let message = match GetWindowLongPtrW(hwnd, GWLP_ID) as u32 {
+                0 => WM_APP_PREVIEW,
+                message => message,
+            };
+            let _ = PostMessageW(Some(island), message, WPARAM(s as usize), LPARAM(l));
         };
         match msg {
             WM_MOUSEACTIVATE => LRESULT(MA_NOACTIVATE as isize),
@@ -212,7 +216,7 @@ pub struct PreviewWindow {
 }
 
 impl PreviewWindow {
-    pub fn open(file: Loaded, explorer: HWND, island: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<PreviewWindow> {
+    pub fn open(file: Loaded, explorer: HWND, island: HWND, dropped: bool, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<PreviewWindow> {
         register_class();
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
         let hwnd =
@@ -220,6 +224,7 @@ impl PreviewWindow {
         let on = BOOL(1);
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, island.0 as isize);
+            SetWindowLongPtrW(hwnd, GWLP_ID, if dropped { WM_APP_DROPPED_PREVIEW as isize } else { WM_APP_PREVIEW as isize });
             let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, (&on as *const BOOL).cast(), size_of::<BOOL>() as u32);
         }
         let visual = IslandVisual::new(dev, hwnd).inspect_err(|_| unsafe {

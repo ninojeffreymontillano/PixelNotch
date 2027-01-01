@@ -872,3 +872,4 @@ Date widget width	Date widget width
 Set the widget width	Set the widget width
 Date widget height	Date widget height
 Set the widget height	Set the widget height
+Showing the first 256 KB	Showing the first 256 KB

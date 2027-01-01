@@ -30,6 +30,8 @@ struct Target {
     tx: EventSender,
     /// What is dragged can be used, and converted.
     good: AtomicBool,
+    /// A supported text file opens in the preview instead of going to the shelf.
+    preview: AtomicBool,
     convert: AtomicBool,
     x: AtomicI32,
     y: AtomicI32,
@@ -53,7 +55,11 @@ impl Target_Impl {
         let x = self.x.swap(pt.x, Ordering::Relaxed);
         let y = self.y.swap(pt.y, Ordering::Relaxed);
         let moved = first || (x, y) != (pt.x, pt.y);
-        if moved && self.good.load(Ordering::Relaxed) && SHELF.load(Ordering::Relaxed) {
+        if moved
+            && self.good.load(Ordering::Relaxed)
+            && SHELF.load(Ordering::Relaxed)
+            && !self.preview.load(Ordering::Relaxed)
+        {
             self.tx.send(AppEvent::Shelf(News::Over { x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) }));
         }
     }
@@ -63,10 +69,12 @@ impl IDropTarget_Impl for Target_Impl {
     fn DragEnter(&self, data: Ref<IDataObject>, _keys: MODIFIERKEYS_FLAGS, pt: &POINTL, effect: *mut DROPEFFECT) -> Result<()> {
         // Our own drags (a clipboard card, a file of the shelf) start over the island.
         let files = if dragout::running() { Vec::new() } else { data.as_ref().map(dropped_files).unwrap_or_default() };
-        let convert = TOOLS.load(Ordering::Relaxed) && files.iter().any(|f| kind_of(f).is_some());
+        let preview = files.iter().any(|f| crate::preview::content::is_text_path(f));
+        let convert = !preview && TOOLS.load(Ordering::Relaxed) && files.iter().any(|f| kind_of(f).is_some());
         let shelf = SHELF.load(Ordering::Relaxed);
+        self.preview.store(preview, Ordering::Relaxed);
         self.convert.store(convert, Ordering::Relaxed);
-        self.good.store(convert || (shelf && !files.is_empty()), Ordering::Relaxed);
+        self.good.store(preview || convert || (shelf && !files.is_empty()), Ordering::Relaxed);
         if convert && !shelf {
             self.tx.send(AppEvent::Tool(tools::News::DragIn));
         }
@@ -92,19 +100,23 @@ impl IDropTarget_Impl for Target_Impl {
             return Ok(());
         }
         let files = data.as_ref().map(dropped_files).unwrap_or_default();
-        self.tx.send(if SHELF.load(Ordering::Relaxed) {
-            AppEvent::Shelf(News::Dropped { files, x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) })
+        if self.preview.load(Ordering::Relaxed) {
+            if let Some(path) = files.iter().find(|f| crate::preview::content::is_text_path(f)) {
+                self.tx.send(AppEvent::PreviewDropped(path.clone()));
+            }
+        } else if SHELF.load(Ordering::Relaxed) {
+            self.tx.send(AppEvent::Shelf(News::Dropped { files, x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) }));
         } else {
-            AppEvent::Tool(tools::News::Files(files))
-        });
+            self.tx.send(AppEvent::Tool(tools::News::Files(files)));
+        }
         Ok(())
     }
 }
 
 /// Lets the island take files.
 pub fn accept(hwnd: HWND, tx: EventSender) {
-    let (good, convert) = (AtomicBool::new(false), AtomicBool::new(false));
-    let target: IDropTarget = Target { tx, good, convert, x: AtomicI32::new(0), y: AtomicI32::new(0) }.into();
+    let (good, preview, convert) = (AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false));
+    let target: IDropTarget = Target { tx, good, preview, convert, x: AtomicI32::new(0), y: AtomicI32::new(0) }.into();
     if let Err(e) = unsafe { RegisterDragDrop(hwnd, &target) } {
         log::debug(&format!("island: no drops: {e}"));
     }
